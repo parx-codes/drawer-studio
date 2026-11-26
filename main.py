@@ -1,4 +1,4 @@
-"""Punto d'ingresso per Python e PyInstaller."""
+"""Entry point for Python and PyInstaller."""
 from drawer.app import main
 
 if __name__ == '__main__':

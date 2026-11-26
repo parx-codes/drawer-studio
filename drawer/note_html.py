@@ -1,8 +1,7 @@
-"""HTML locale per le note: formato limitato, senza risorse o contenuti attivi.
+"""Restricted local HTML for notes, without resources or active content.
 
-Questo modulo non importa Qt, così il modello dei progetti rimane utilizzabile
-anche da script e test che non avviano l'interfaccia grafica.
-"""
+This module does not import Qt, allowing the project model to be used by
+scripts and tests without starting the graphical interface."""
 from html import escape
 from html.parser import HTMLParser
 import re
@@ -17,7 +16,7 @@ _COLORS = re.compile(r'(?:#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?(?:[0-9a-fA-F]{2})?|
 
 
 def _style(raw: str) -> str:
-    """Conserva solo proprietà tipografiche; URL ed espressioni non transitano."""
+    """Keep only typographic properties, excluding URLs and expressions."""
     result = {}
     for part in raw.split(';'):
         if ':' not in part:
@@ -48,8 +47,8 @@ def _style(raw: str) -> str:
         elif key == 'white-space':
             valid = lower in {'normal', 'pre', 'pre-wrap'}
         elif key == '-qt-paragraph-type':
-            # Qt distingue il paragrafo vuoto da un'interruzione <br> interna.
-            # Conservare il marcatore evita di duplicare le righe a ogni apertura.
+            # Qt distinguishes an empty paragraph from an internal <br>.
+            # Preserving the marker avoids duplicating lines on each open.
             valid = lower == 'empty'
         elif key == 'list-style-type':
             valid = lower in {'disc', 'circle', 'square', 'decimal', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman'}
@@ -81,8 +80,8 @@ class _Sanitizer(HTMLParser):
         attributes = dict(attrs)
         style = attributes.get('style') or ''
         if output_tag in {'p', 'li'}:
-            # Qt esporta questa regola nel blocco <style> globale: la portiamo
-            # nel frammento locale per non perdere spazi ripetuti e tabulazioni.
+            # Qt exports this rule in the global <style> block. Move it
+            # into the local fragment to retain repeated spaces and tabs.
             style += ';white-space:pre-wrap'
         if tag == 'font':
             if attributes.get('face'):
@@ -126,13 +125,13 @@ class _Sanitizer(HTMLParser):
 
 
 def sanitize_note_html(value: str) -> str:
-    """Normalizza un frammento HTML mantenendo solo testo e stili tipografici."""
+    """Normalize an HTML fragment, keeping only text and typographic styles."""
     if not isinstance(value, str) or '\x00' in value or len(value) > MAX_NOTE_HTML:
-        raise ValueError('La nota formattata non è valida o supera 128 KiB di testo HTML.')
+        raise ValueError('The formatted note is invalid or exceeds 128 KiB of HTML text.')
     parser = _Sanitizer()
     parser.feed(value)
     parser.close()
     result = parser.finish()
     if len(result) > MAX_NOTE_HTML:
-        raise ValueError('La nota formattata supera il limite di 128 KiB.')
+        raise ValueError('The formatted note exceeds the 128 KiB limit.')
     return result

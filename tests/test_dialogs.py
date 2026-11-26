@@ -34,23 +34,23 @@ def _accept(dialog):
 
 
 def test_cancel_node_leaves_original_unchanged(app, monkeypatch):
-    node = Node(name="Prima")
+    node = Node(name="First")
 
     def cancel(dialog):
-        dialog.findChild(QLineEdit, "nodeName").setText("Non applicato")
+        dialog.findChild(QLineEdit, "nodeName").setText("Not applied")
         dialog.reject()
         return dialog.result()
 
     monkeypatch.setattr(QDialog, "exec", cancel)
     assert edit_node(None, node) is None
-    assert node.name == "Prima"
+    assert node.name == "First"
 
 
 def test_accept_node_returns_copy_with_primary_key_constraints(app, monkeypatch):
     node = Node(kind="attribute", name="id", nullable=True, derived=True)
 
     def accept(dialog):
-        dialog.findChild(QLineEdit, "nodeName").setText("matricola")
+        dialog.findChild(QLineEdit, "nodeName").setText("student_id")
         primary = dialog.findChild(QCheckBox, "primaryKey")
         primary.setChecked(True)
         assert not dialog.findChild(QCheckBox, "nullable").isEnabled()
@@ -61,14 +61,14 @@ def test_accept_node_returns_copy_with_primary_key_constraints(app, monkeypatch)
     monkeypatch.setattr(QDialog, "exec", accept)
     result = edit_node(None, node)
     assert result is not node
-    assert result.name == "matricola"
+    assert result.name == "student_id"
     assert result.is_pk and not result.nullable and not result.derived
     assert node.name == "id"
     assert node.nullable and node.derived and not node.is_pk
 
 
 def test_multivalue_cannot_be_primary_key(app, monkeypatch):
-    node = Node(kind="multivalue", name="telefono", is_pk=True)
+    node = Node(kind="multivalue", name="phone", is_pk=True)
 
     def accept(dialog):
         primary = dialog.findChild(QCheckBox, "primaryKey")
@@ -83,8 +83,8 @@ def test_multivalue_cannot_be_primary_key(app, monkeypatch):
 
 
 def test_link_edit_preserves_original(app, monkeypatch):
-    entity = Node(name="Studente")
-    relation = Node(kind="relation", name="Iscrizione")
+    entity = Node(name="Student")
+    relation = Node(kind="relation", name="Enrollment")
     link = Link(entity.id, relation.id)
     doc = Document(nodes=[entity, relation], links=[link])
 
@@ -92,16 +92,16 @@ def test_link_edit_preserves_original(app, monkeypatch):
         cards = dialog.findChildren(QComboBox)
         assert len(cards) == 3
         cards[0].setCurrentText("1,1")
-        cards[1].setCurrentText("Basso")
+        cards[1].setCurrentText("Bottom")
         assert cards[0].isEnabled()
-        dialog.findChild(QLineEdit, "linkRole").setText("studente")
+        dialog.findChild(QLineEdit, "linkRole").setText("student")
         return _accept(dialog)
 
     monkeypatch.setattr(QDialog, "exec", accept)
     result = edit_link(None, link, doc)
     assert result.source_card == "1,1"
     assert result.source_port == "bottom" and link.source_port is None
-    assert result.role == "studente"
+    assert result.role == "student"
     assert link.source_card == "0,N" and link.role == ""
 
 
@@ -117,8 +117,8 @@ def test_recursive_relationship_requires_distinct_roles(app, monkeypatch):
         _accept(dialog)
         assert dialog.result() == QDialog.DialogCode.Rejected
         assert errors
-        dialog.findChild(QLineEdit, "role0").setText("responsabile")
-        dialog.findChild(QLineEdit, "role1").setText("subordinato")
+        dialog.findChild(QLineEdit, "role0").setText("manager")
+        dialog.findChild(QLineEdit, "role1").setText("subordinate")
         dialog.findChild(QComboBox, "card0").setCurrentText("0,N")
         dialog.findChild(QComboBox, "card1").setCurrentText("0,1")
         return _accept(dialog)
@@ -128,7 +128,7 @@ def test_recursive_relationship_requires_distinct_roles(app, monkeypatch):
     assert relation.kind == "relation" and relation.name == "Coordina"
     assert relation.y < entity.y
     assert len(links) == 2 and all(link.source == entity.id for link in links)
-    assert {link.role for link in links} == {"responsabile", "subordinato"}
+    assert {link.role for link in links} == {"manager", "subordinate"}
     assert [link.source_card for link in links] == ["0,N", "0,1"]
     assert doc.nodes == [entity] and not doc.links
 
@@ -146,14 +146,14 @@ def test_sql_and_help_dialogs_construct_and_sql_saves(app, monkeypatch, tmp_path
     preview.save_sql()
     assert path.read_text(encoding="utf-8") == preview.sql
     help_dialog = HelpDialog(None)
-    assert help_dialog.windowTitle() == "Guida a DrawER Studio"
+    assert help_dialog.windowTitle() == "DrawER Studio help"
     preview.close()
     help_dialog.close()
 
 
 def test_orphan_multivalue_can_receive_owner(app, monkeypatch):
-    entity = Node(name="Persona")
-    orphan = Node(kind="multivalue", name="telefono")
+    entity = Node(name="Person")
+    orphan = Node(kind="multivalue", name="phone")
     doc = Document(nodes=[entity, orphan])
     errors = []
     monkeypatch.setattr(QMessageBox, "warning", lambda *args: errors.append(args[2]))
@@ -173,7 +173,7 @@ def test_orphan_multivalue_can_receive_owner(app, monkeypatch):
 
 
 def test_text_note_accepts_multiline_and_roundtrips(app, monkeypatch):
-    note = Node(kind="text", name="Prima")
+    note = Node(kind="text", name="First")
 
     def accept(dialog):
         editor = dialog.findChild(QTextEdit, "nodeName")
@@ -187,11 +187,11 @@ def test_text_note_accepts_multiline_and_roundtrips(app, monkeypatch):
     restored = Document.from_dict(doc.to_dict())
     assert restored.nodes[0].name == result.name
     assert result.name.count("\n") == 2
-    assert note.name == "Prima"
+    assert note.name == "First"
 
 
 def test_attribute_cardinality_is_opt_in(app, monkeypatch):
-    node = Node(kind="attribute", name="Telefono")
+    node = Node(kind="attribute", name="Phone")
 
     def accept(dialog):
         enabled = dialog.findChild(QCheckBox, "attributeCardEnabled")
@@ -211,7 +211,7 @@ def test_note_background_picker_preserves_color_when_transparent(app, monkeypatc
     from PySide6.QtGui import QColor
     from PySide6.QtWidgets import QColorDialog, QPushButton
 
-    node = Node(kind="text", name="Nota")
+    node = Node(kind="text", name="Note")
     monkeypatch.setattr(QColorDialog, "getColor", lambda *args: QColor("#2d7ab0"))
 
     def accept(dialog):

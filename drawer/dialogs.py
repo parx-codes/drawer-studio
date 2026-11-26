@@ -1,8 +1,7 @@
-"""Finestre di modifica e guida dell'editor.
+"""Editor properties and help dialogs.
 
-I dialoghi lavorano su copie: un annullamento non altera mai il documento.
-La validazione di dominio e la generazione SQL restano nei rispettivi moduli.
-"""
+Dialogs edit copies so cancellation preserves the document.
+Domain validation and SQL generation remain in their respective modules."""
 
 from __future__ import annotations
 
@@ -25,8 +24,8 @@ from .note_html import MAX_NOTE_TEXT
 
 CARDINALITIES = ("0,1", "1,1", "0,N", "1,N")
 KIND_LABELS = {
-    "entity": "entità", "relation": "relazione", "attribute": "attributo",
-    "multivalue": "attributo multivalore", "isa": "generalizzazione ISA", "text": "testo",
+    "entity": "entity", "relation": "relationship", "attribute": "attribute",
+    "multivalue": "multivalued attribute", "isa": "ISA generalization", "text": "note",
 }
 
 
@@ -37,12 +36,12 @@ def _hint(text: str) -> QLabel:
     return label
 
 
-def _buttons(dialog: QDialog, accept_label: str = "Applica") -> QDialogButtonBox:
+def _buttons(dialog: QDialog, accept_label: str = "Apply") -> QDialogButtonBox:
     buttons = QDialogButtonBox(
         QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
     )
     buttons.button(QDialogButtonBox.StandardButton.Ok).setText(accept_label)
-    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Annulla")
+    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancel")
     buttons.rejected.connect(dialog.reject)
     return buttons
 
@@ -52,8 +51,8 @@ def _card_combo(value: str = "0,N") -> QComboBox:
     combo.addItems(CARDINALITIES)
     combo.setCurrentText(value if value in CARDINALITIES else "0,N")
     combo.setToolTip(
-        "Numero minimo e massimo di occorrenze della relazione per una singola "
-        "occorrenza dell'entità. N significa molte."
+        "Minimum and maximum relationship occurrences for a single "
+        "entity instance. N means many."
     )
     return combo
 
@@ -67,10 +66,10 @@ def _run_dialog(dialog: QDialog) -> bool:
 
 
 def edit_node(parent: QWidget | None, node: Node, doc: Document | None = None) -> Node | None:
-    """Restituisce il nodo modificato o None, preservando sempre l'originale."""
+    """Return the edited node or None while preserving the original."""
     result = deepcopy(node)
     dialog = QDialog(parent)
-    dialog.setWindowTitle(f"Modifica {KIND_LABELS.get(node.kind, 'elemento')}")
+    dialog.setWindowTitle(f"Edit {KIND_LABELS.get(node.kind, 'item')}")
     dialog.setMinimumWidth(460)
     layout = QVBoxLayout(dialog)
     form = QFormLayout()
@@ -85,16 +84,16 @@ def edit_node(parent: QWidget | None, node: Node, doc: Document | None = None) -
         # Match persistence limits so opening a legacy item never truncates its name.
         name.setMaxLength(1024)
     name.setObjectName("nodeName")
-    name.setPlaceholderText("Un nome descrittivo")
-    form.addRow("Testo" if node.kind == "text" else "Nome", rich_editor or name)
+    name.setPlaceholderText("A descriptive name")
+    form.addRow("Text" if node.kind == "text" else "Name", rich_editor or name)
     if rich_editor:
-        transparent = QCheckBox("Sfondo trasparente")
+        transparent = QCheckBox("Transparent background")
         transparent.setObjectName("noteTransparent")
         transparent.setChecked(node.note_transparent)
         background = node.note_background
-        color_button = QPushButton(background or "Colore predefinito")
+        color_button = QPushButton(background or "Default color")
         color_button.setObjectName("noteBackground")
-        reset_color = QPushButton("Ripristina colore predefinito")
+        reset_color = QPushButton("Reset default color")
         color_controls = QHBoxLayout()
         color_controls.addWidget(color_button)
         color_controls.addWidget(reset_color)
@@ -102,10 +101,10 @@ def edit_node(parent: QWidget | None, node: Node, doc: Document | None = None) -
         def set_background(value):
             nonlocal background
             background = value
-            color_button.setText(value or "Colore predefinito")
+            color_button.setText(value or "Default color")
 
         def choose_background():
-            chosen = QColorDialog.getColor(QColor(background or "#fff9e7"), dialog, "Sfondo della nota")
+            chosen = QColorDialog.getColor(QColor(background or "#fff9e7"), dialog, "Note background")
             if chosen.isValid():
                 set_background(chosen.name())
 
@@ -114,13 +113,13 @@ def edit_node(parent: QWidget | None, node: Node, doc: Document | None = None) -
         for button in (color_button, reset_color):
             button.setEnabled(not transparent.isChecked())
             transparent.toggled.connect(button.setDisabled)
-        form.addRow("Sfondo", transparent)
-        form.addRow("Colore", color_controls)
+        form.addRow("Background", transparent)
+        form.addRow("Color", color_controls)
     owner = None
     if doc is not None and node.kind in ("attribute", "multivalue", "isa"):
         owner = QComboBox()
         owner.setObjectName("owner")
-        owner.addItem("Seleziona un proprietario…", None)
+        owner.addItem("Select an owner…", None)
         allowed = {"entity", "relation", "multivalue"} if node.kind == "attribute" else {"entity"}
         for candidate in doc.nodes:
             if candidate.id != node.id and candidate.kind in allowed:
@@ -131,8 +130,8 @@ def edit_node(parent: QWidget | None, node: Node, doc: Document | None = None) -
         current = owner.findData(node.parent_id)
         owner.setCurrentIndex(max(0, current))
         if current < 0 or node.parent_id is None:
-            owner.setItemText(0, "Proprietario mancante: seleziona…")
-        form.addRow("Entità padre" if node.kind == "isa" else "Proprietario", owner)
+            owner.setItemText(0, "Missing owner: select…")
+        form.addRow("Parent entity" if node.kind == "isa" else "Owner", owner)
     dimensions = QHBoxLayout()
     width = QSpinBox()
     width.setRange(20, 4000)
@@ -146,7 +145,7 @@ def edit_node(parent: QWidget | None, node: Node, doc: Document | None = None) -
     dimensions.addWidget(QLabel("×"))
     dimensions.addWidget(height)
     if node.kind != 'isa':
-        form.addRow("Dimensioni", dimensions)
+        form.addRow("Dimensions", dimensions)
 
     cardinality = use_cardinality = None
     data_type = None
@@ -158,22 +157,22 @@ def edit_node(parent: QWidget | None, node: Node, doc: Document | None = None) -
         data_type.setCurrentText(node.data_type)
         if node.kind=='multivalue' and doc is not None and doc.attributes(node.id):
             data_type.setEnabled(False)
-            data_type.setToolTip('Il tipo è definito dagli attributi componenti dell’aggregato.')
-        form.addRow("Tipo SQL", data_type)
-        primary = QCheckBox("Parte della chiave primaria")
+            data_type.setToolTip('The type is defined by the component attributes of the aggregate.')
+        form.addRow("SQL type", data_type)
+        primary = QCheckBox("Part of the primary key")
         primary.setObjectName("primaryKey")
         primary.setChecked(node.is_pk and node.kind != "multivalue")
         primary.setEnabled(node.kind != "multivalue")
-        primary.setToolTip("Seleziona più attributi per definire una chiave composta.")
-        nullable = QCheckBox("Ammette valori NULL")
+        primary.setToolTip("Select multiple attributes to define a composite key.")
+        nullable = QCheckBox("Allow NULL values")
         nullable.setObjectName("nullable")
         nullable.setChecked(node.nullable)
-        unique = QCheckBox("Valore univoco (UNIQUE)")
+        unique = QCheckBox("Unique value (UNIQUE)")
         unique.setChecked(node.unique)
-        derived = QCheckBox("Derivato: escluso dalla generazione SQL")
+        derived = QCheckBox("Derived: excluded from SQL generation")
         derived.setObjectName("derived")
         derived.setChecked(node.derived)
-        form.addRow("Vincoli", primary)
+        form.addRow("Constraints", primary)
         form.addRow("", nullable)
         form.addRow("", unique)
         form.addRow("", derived)
@@ -188,12 +187,12 @@ def edit_node(parent: QWidget | None, node: Node, doc: Document | None = None) -
         primary.toggled.connect(sync_constraints)
         sync_constraints()
         if node.kind == "attribute":
-            use_cardinality = QCheckBox("Specifica cardinalità")
+            use_cardinality = QCheckBox("Specify cardinality")
             use_cardinality.setObjectName("attributeCardEnabled")
             use_cardinality.setChecked(node.attribute_card is not None)
             cardinality = _card_combo(node.attribute_card or "1,1")
             cardinality.setObjectName("attributeCard")
-            form.addRow("Cardinalità", use_cardinality)
+            form.addRow("Cardinality", use_cardinality)
             form.addRow("", cardinality)
 
             def sync_cardinality():
@@ -213,30 +212,30 @@ def edit_node(parent: QWidget | None, node: Node, doc: Document | None = None) -
     if node.kind == "isa":
         hierarchy = QComboBox()
         hierarchy.setObjectName('isaType')
-        for label, flags in [('Totale sovrapposta (t,s)',(True,False)),
-                             ('Totale disgiunta (t,d)',(True,True)),
-                             ('Parziale sovrapposta (p,s)',(False,False)),
-                             ('Parziale disgiunta (p,d)',(False,True))]:
+        for label, flags in [('Total overlapping (t,s)',(True,False)),
+                             ('Total disjoint (t,d)',(True,True)),
+                             ('Partial overlapping (p,s)',(False,False)),
+                             ('Partial disjoint (p,d)',(False,True))]:
             hierarchy.addItem(label,flags)
         hierarchy.setCurrentIndex(next(i for i in range(4)
             if tuple(hierarchy.itemData(i)) == (node.isa_total,node.isa_disjoint)))
-        form.addRow('Tipo di gerarchia', hierarchy)
+        form.addRow('Hierarchy type', hierarchy)
 
     notes = QPlainTextEdit(node.notes)
-    notes.setPlaceholderText("Descrizione, regole di dominio, osservazioni…")
+    notes.setPlaceholderText("Description, domain rules, observations…")
     notes.setMaximumHeight(100)
     form.addRow("Note", notes)
     layout.addLayout(form)
     if node.kind == "isa":
         layout.addWidget(_hint(
-            "Collega le entità figlie al punto di diramazione ISA. Il triangolino "
-            "punta sempre al padre. L'etichetta usa t/p e d/s. I vincoli sono documentati nello SQL, "
-            "ma richiedono verifiche applicative o trigger."
+            "Connect child entities to the ISA branch point. The triangle "
+            "always points to the parent. The label uses t/p and d/s. Constraints are documented in the SQL, "
+            "but require application checks or triggers."
         ))
     elif node.kind == "multivalue":
         layout.addWidget(_hint(
-            "Puoi aggiungere attributi componenti all'ovale multivalore. L'aggregato "
-            "diventa una tabella separata con FK all'entità proprietaria."
+            "You can add component attributes to the multivalued oval. The aggregate "
+            "becomes a separate table with an FK to the owning entity."
         ))
     buttons = _buttons(dialog)
     layout.addWidget(buttons)
@@ -244,23 +243,23 @@ def edit_node(parent: QWidget | None, node: Node, doc: Document | None = None) -
     def accept() -> None:
         name_text = rich_editor.toPlainText() if rich_editor else name.text()
         if not name_text.strip():
-            QMessageBox.warning(dialog, "Nome richiesto", "Inserisci un nome o un testo.")
+            QMessageBox.warning(dialog, "Name required", "Enter a name or text.")
             name.setFocus()
             return
         maximum = MAX_NOTE_TEXT if rich_editor else 1024
         if (len(name_text) > maximum or len(notes.toPlainText()) > 16384
                 or "\x00" in notes.toPlainText() or "\x00" in name_text):
             QMessageBox.warning(
-                dialog, "Testo non valido",
-                f"Il nome o testo può contenere al massimo {maximum:,} caratteri; "
-                "le note al massimo 16.384. "
-                "Nome e note non possono contenere caratteri nulli.",
+                dialog, "Invalid text",
+                f"The name or text can contain up to {maximum:,} characters. "
+                "notes up to 16,384. "
+                "Names and notes cannot contain null characters.",
             )
             return
         if owner is not None and owner.currentData() is None:
             QMessageBox.warning(
-                dialog, "Proprietario richiesto",
-                "Seleziona un'entità o relazione proprietaria valida prima di confermare.",
+                dialog, "Owner required",
+                "Select a valid owning entity or relationship before confirming.",
             )
             owner.setFocus()
             return
@@ -271,7 +270,7 @@ def edit_node(parent: QWidget | None, node: Node, doc: Document | None = None) -
                 result.note_transparent = transparent.isChecked()
                 result.note_background = background
             except ValueError as error:
-                QMessageBox.warning(dialog, "Nota troppo complessa", str(error))
+                QMessageBox.warning(dialog, "Note too complex", str(error))
                 return
         if owner is not None:
             result.parent_id = owner.currentData()
@@ -284,7 +283,7 @@ def edit_node(parent: QWidget | None, node: Node, doc: Document | None = None) -
             try:
                 normalized = normalize_type(data_type.currentText(), "postgresql")
             except ValueError as exc:
-                QMessageBox.warning(dialog, "Tipo SQL non valido", str(exc))
+                QMessageBox.warning(dialog, "Invalid SQL type", str(exc))
                 data_type.setFocus()
                 return
             result.data_type = normalized
@@ -303,11 +302,11 @@ def edit_node(parent: QWidget | None, node: Node, doc: Document | None = None) -
 
 
 def edit_link(parent: QWidget | None, link: Link, doc: Document) -> Link | None:
-    """Modifica cardinalità di partecipazione e ruolo di un collegamento."""
+    """Edit the participation cardinality and role of a link."""
     result = deepcopy(link)
     source, target = doc.node(link.source), doc.node(link.target)
     dialog = QDialog(parent)
-    dialog.setWindowTitle("Proprietà del collegamento")
+    dialog.setWindowTitle("Link properties")
     dialog.setMinimumWidth(480)
     layout = QVBoxLayout(dialog)
     form = QFormLayout()
@@ -318,33 +317,33 @@ def edit_link(parent: QWidget | None, link: Link, doc: Document) -> Link | None:
             if node and node.kind == "entity":
                 field = end + "_card"
                 cards[field] = _card_combo(getattr(link, field))
-                form.addRow(f"Cardinalità · {node.name}" if two_entities
-                            else "Cardinalità", cards[field])
+                form.addRow(f"Cardinality · {node.name}" if two_entities
+                            else "Cardinality", cards[field])
     ports = {}
     if any(existing.id == link.id for existing in doc.links):
         for end, node in (("source", source), ("target", target)):
             if node and node.kind in ("entity", "relation", "multivalue"):
                 field = end + "_port"
                 combo = QComboBox()
-                combo.addItem("Automatico", None)
-                for label, side in zip(("Alto", "Destra", "Basso", "Sinistra"),
+                combo.addItem("Automatic", None)
+                for label, side in zip(("Top", "Right", "Bottom", "Left"),
                                        ("top", "right", "bottom", "left")):
                     combo.addItem(label, side)
                 combo.setCurrentIndex(combo.findData(getattr(link, field)))
                 ports[field] = combo
                 form.addRow(f"Attacco · {node.name}", combo)
-    reset_route = QCheckBox("Ricalcola il percorso automaticamente")
+    reset_route = QCheckBox("Recalculate the route automatically")
     if ports and link.route_points:
         form.addRow("", reset_route)
     role = QLineEdit(link.role)
     role.setObjectName("linkRole")
     role.setMaxLength(1024)
-    role.setPlaceholderText("Ad esempio: responsabile, subordinato")
-    form.addRow("Ruolo / etichetta", role)
+    role.setPlaceholderText("For example: manager, subordinate")
+    form.addRow("Role / label", role)
     layout.addLayout(form)
     if cards:
-        layout.addWidget(_hint("Minimo e massimo di partecipazione. 0 = facoltativa, "
-                               "1 = una sola, N = molte."))
+        layout.addWidget(_hint("Minimum and maximum participation. 0 = optional, "
+                               "1 = exactly one, N = many."))
     buttons = _buttons(dialog)
     layout.addWidget(buttons)
 
@@ -366,28 +365,28 @@ def edit_link(parent: QWidget | None, link: Link, doc: Document) -> Link | None:
 def create_relationship(
     parent: QWidget | None, doc: Document
 ) -> tuple[Node, list[Link]] | None:
-    """Crea una relazione binaria Chen, inclusi due ruoli per le auto-relazioni."""
+    """Create a binary Chen relationship, including two roles for recursive relationships."""
     entities = [node for node in doc.nodes if node.kind == "entity"]
     if not entities:
         QMessageBox.information(
-            parent, "Aggiungi un'entità", "Crea almeno un'entità prima della relazione."
+            parent, "Add an entity", "Create at least one entity before the relationship."
         )
         return None
     dialog = QDialog(parent)
-    dialog.setWindowTitle("Nuova relazione")
+    dialog.setWindowTitle("New relationship")
     dialog.setMinimumWidth(520)
     layout = QVBoxLayout(dialog)
     form = QFormLayout()
-    name = QLineEdit("Relazione")
+    name = QLineEdit("Relationship")
     name.setObjectName("relationName")
     name.setMaxLength(120)
-    form.addRow("Nome", name)
+    form.addRow("Name", name)
     layout.addLayout(form)
     selectors: list[QComboBox] = []
     cards: list[QComboBox] = []
     roles: list[QLineEdit] = []
     for index in range(2):
-        group = QGroupBox(f"Partecipazione {index + 1}")
+        group = QGroupBox(f"Participation {index + 1}")
         group_form = QFormLayout(group)
         selector = QComboBox()
         selector.setObjectName(f"entity{index}")
@@ -399,41 +398,41 @@ def create_relationship(
         role = QLineEdit()
         role.setObjectName(f"role{index}")
         role.setMaxLength(120)
-        role.setPlaceholderText("Facoltativo; necessario per distinguere i ruoli ricorsivi")
-        group_form.addRow("Entità", selector)
-        group_form.addRow("Cardinalità (min, max)", card)
-        group_form.addRow("Ruolo", role)
+        role.setPlaceholderText("Optional. Required to distinguish recursive roles")
+        group_form.addRow("Entity", selector)
+        group_form.addRow("Cardinality (min, max)", card)
+        group_form.addRow("Role", role)
         selectors.append(selector)
         cards.append(card)
         roles.append(role)
         layout.addWidget(group)
     layout.addWidget(_hint(
-        "Esempio: Studente (0,N) — Iscrizione — Corso (0,N) è una relazione N:M. "
-        "Per una relazione 1:N, il lato «uno» partecipa a N occorrenze e il lato "
-        "«molti» a una sola. Se scegli la stessa entità due volte, assegna due ruoli distinti."
+        "Example: Student (0,N) — Enrollment — Course (0,N) is an N:M relationship. "
+        "For a 1:N relationship, the “one” side participates in N occurrences and the "
+        "“many” side in just one. If you choose the same entity twice, assign two distinct roles."
     ))
-    buttons = _buttons(dialog, "Crea relazione")
+    buttons = _buttons(dialog, "Create relationship")
     layout.addWidget(buttons)
     created: tuple[Node, list[Link]] | None = None
 
     def accept() -> None:
         nonlocal created
         if not name.text().strip():
-            QMessageBox.warning(dialog, "Nome richiesto", "Inserisci il nome della relazione.")
+            QMessageBox.warning(dialog, "Name required", "Enter the relationship name.")
             name.setFocus()
             return
         first = doc.node(selectors[0].currentData())
         second = doc.node(selectors[1].currentData())
         if first is None or second is None:
-            QMessageBox.warning(dialog, "Entità mancante", "Seleziona due entità valide.")
+            QMessageBox.warning(dialog, "Missing entity", "Select two valid entities.")
             return
         if first.id == second.id:
             role_names = [field.text().strip() for field in roles]
             if not all(role_names) or role_names[0].casefold() == role_names[1].casefold():
                 QMessageBox.warning(
-                    dialog, "Ruoli richiesti",
-                    "Per una relazione ricorsiva assegna due ruoli diversi, "
-                    "ad esempio responsabile e subordinato.",
+                    dialog, "Roles required",
+                    "For a recursive relationship, assign two different roles, "
+                    "for example manager and subordinate.",
                 )
                 return
         center_x = (first.x + first.width / 2 + second.x + second.width / 2) / 2
@@ -466,7 +465,7 @@ def create_relationship(
 
 
 class SqlPreviewDialog(QDialog):
-    """Anteprima SQL con copia ed esportazione esplicite."""
+    """SQL preview with copy and explicit export."""
 
     def __init__(self, parent: QWidget | None, sql: str, dialect: str, export_file):
         super().__init__(parent)
@@ -476,9 +475,9 @@ class SqlPreviewDialog(QDialog):
         self.export_file = export_file
         layout = QVBoxLayout(self)
         layout.addWidget(_hint(
-            "DDL generato dal modello ER. Controlla nomi, tipi e regole di dominio "
-            "prima dell'uso in un database reale. Le partecipazioni minime globali "
-            "e i vincoli ISA che richiedono trigger sono descritti nei commenti."
+            "DDL generated from the ER model. Check names, types, and domain rules "
+            "before using it in a real database. Global minimum participation "
+            "and ISA constraints that need triggers are described in the comments."
         ))
         self.editor = QPlainTextEdit(sql)
         self.editor.setReadOnly(True)
@@ -486,11 +485,11 @@ class SqlPreviewDialog(QDialog):
         self.editor.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         layout.addWidget(self.editor, 1)
         actions = QHBoxLayout()
-        copy = QPushButton("Copia SQL")
+        copy = QPushButton("Copy SQL")
         copy.clicked.connect(lambda: QApplication.clipboard().setText(self.sql))
-        save = QPushButton("Salva .sql…")
+        save = QPushButton("Save .sql…")
         save.clicked.connect(self.save_sql)
-        close = QPushButton("Chiudi")
+        close = QPushButton("Close")
         close.clicked.connect(self.accept)
         actions.addWidget(copy)
         actions.addWidget(save)
@@ -501,123 +500,106 @@ class SqlPreviewDialog(QDialog):
     def save_sql(self) -> None:
         path = self.export_file('sql', lambda path: path.write_text(self.sql, encoding='utf-8'), self)
         if path:
-            QMessageBox.information(self, "SQL esportato", f"Script salvato in:\n{path}")
+            QMessageBox.information(self, "SQL exported", f"Script saved to:\n{path}")
 
 
 class HelpDialog(QDialog):
-    """Guida locale: nessuna dipendenza dalla rete per studenti o esercitazioni."""
+    """Local help available offline for students and exercises."""
 
     def __init__(self, parent: QWidget | None):
         super().__init__(parent)
-        self.setWindowTitle("Guida a DrawER Studio")
+        self.setWindowTitle("DrawER Studio help")
         self.resize(780, 690)
         layout = QVBoxLayout(self)
         browser = QTextBrowser()
         browser.setOpenExternalLinks(False)
         browser.setHtml("""
         <h1>DrawER <span style="color:gray">Studio</span></h1>
-        <p>Disegna uno schema concettuale Entità–Relazione, verifica il modello ed
-        esporta immagini o uno schema SQL preliminare. I progetti rimangono locali.</p>
-        <h2>Costruire il diagramma</h2>
+        <p>Draw a conceptual Entity–Relationship schema, validate the model, and export
+        images or preliminary SQL. Projects are stored locally.</p>
+        <h2>Building the diagram</h2>
         <ol>
-          <li><b>Entità [1]</b>: aggiungi un rettangolo e assegna un nome al concetto.</li>
-          <li><b>Relazione [2]</b>: fai clic sul foglio per creare un rombo, poi collegalo
-          alle entità. <b>Relazione guidata / Ctrl+R</b> crea direttamente rombo,
-          partecipazioni, cardinalità e ruoli, anche per la stessa entità.</li>
-          <li><b>Multivalore [3]</b>: fai clic sull'entità proprietaria per aggiungere un attributo che
-          può assumere più valori, per esempio i numeri di telefono.</li>
-          <li><b>ISA [4]</b>: fai clic sull'entità padre, aggiungi la generalizzazione
-          e collega il nodo ISA alle entità figlie.</li>
-          <li><b>Collega [5]</b>: fai clic sull'origine e poi sulla destinazione.
-          Usa entità–relazione per una partecipazione oppure ISA–entità per un figlio.</li>
-          <li><b>Attributo [6]</b>: fai clic sull'entità o relazione proprietaria per aggiungere un
-          attributo. Puoi cliccare anche su un multivalore per aggiungerne i componenti.
-          Contrassegna gli identificatori con <b>chiave primaria</b>.</li>
+          <li><b>Entity [1]</b> adds a rectangle. Give the concept a name.</li>
+          <li><b>Relationship [2]</b> places a diamond on the canvas. Connect it to entities.
+          <b>Relationship wizard / Ctrl+R</b> creates the diamond, participations,
+          cardinalities, and roles, including two roles for the same entity.</li>
+          <li><b>Multivalued [3]</b> adds a multivalued attribute, such as phone numbers,
+          when you click its owning entity.</li>
+          <li><b>ISA [4]</b> adds a generalization when you click the parent entity.
+          Connect the ISA node to the child entities.</li>
+          <li><b>Connect [5]</b> connects the source you click to the target.
+          Connect entity–relationship for participation or ISA–entity for a subtype.</li>
+          <li><b>Attribute [6]</b> adds an attribute when you click an owning entity or
+          relationship. Click a multivalued aggregate to add its components.
+          Mark identifiers as <b>primary key</b>.</li>
         </ol>
-        <p>Il doppio clic su un elemento ne apre le proprietà. Puoi impostare nome,
-        note, dimensioni e, per gli attributi, tipo SQL e vincoli. Un attributo derivato
-        rimane nel diagramma ma non viene materializzato nello SQL.</p>
-        <h2>Muoversi e modificare</h2>
+        <p>Double-click an item to edit its name, notes, dimensions, and, for attributes,
+        SQL type and constraints. Derived attributes appear in the diagram and are
+        excluded from the SQL.</p>
+        <h2>Navigation and editing</h2>
         <ul>
-          <li>Fai clic con il <b>sinistro</b> per selezionare un elemento o
-          trascina per selezionare un'area. Trascina un attributo o una nota per spostarli. Tieni premuto <b>Ctrl</b> per estendere la selezione.</li>
-          <li>Trascina con il <b>destro</b> per spostare la vista. Trascina un’entità o una relazione
-          col sinistro per spostarla insieme ai suoi attributi. Puoi usare
-          <b>Maiusc+sinistro</b> per spostare qualsiasi figura selezionata.</li>
-          <li>Le guide di allineamento agganciano bordi e centri durante lo spostamento.
-          Puoi disattivarle da <b>Diagramma → Allineamento intelligente</b>.
-          Trascina un angolo di una figura selezionata per ridimensionarla.</li>
-          <li><b>Doppio clic sinistro</b> apre le proprietà; <b>Maiusc+destro</b>
-          apre il menu contestuale.</li>
-          <li>Ruota la rotella per lo zoom. Trascina con il tasto centrale o con
-          Spazio premuto per spostare la vista.</li>
-          <li><b>Canc</b> elimina gli elementi selezionati e i relativi collegamenti.
-          Gli attributi di un'entità eliminata vengono eliminati insieme al padre.</li>
-          <li><b>Ctrl+Z</b> annulla, <b>Ctrl+Maiusc+Z</b> ripristina,
-          <b>Ctrl+S</b> salva e <b>Ctrl+O</b> apre un progetto.</li>
-          <li><b>Ctrl+X</b> taglia, <b>Ctrl+C</b> copia e <b>Ctrl+V</b> incolla.
-          <b>Ctrl+Y</b> ripristina una modifica annullata.</li>
-          <li><b>Esc</b> interrompe lo strumento in uso e torna alla selezione.</li>
+          <li><b>Left-click</b> selects an item. Left-drag an empty area to select a region.
+          Drag an attribute or note to move it. Hold <b>Ctrl</b> to extend the selection.</li>
+          <li><b>Right-drag</b> pans the view. Left-drag an entity or relationship to move
+          it with its attributes. <b>Shift+left-drag</b> moves any selected shape.</li>
+          <li>Alignment guides snap edges and centers while moving. Toggle them in
+          <b>Diagram → Smart alignment</b>. Drag a selected corner to resize a shape.</li>
+          <li><b>Double-click</b> opens properties. <b>Shift+right-click</b> opens the context menu.</li>
+          <li>The mouse wheel zooms. Middle-drag or hold Space while dragging to pan.</li>
+          <li><b>Delete</b> removes selected items and their links. Deleting an entity also
+          removes its attributes.</li>
+          <li><b>Ctrl+Z</b> undoes, <b>Ctrl+Shift+Z</b> or <b>Ctrl+Y</b> redoes,
+          <b>Ctrl+S</b> saves, and <b>Ctrl+O</b> opens a project.</li>
+          <li><b>Ctrl+X</b> cuts, <b>Ctrl+C</b> copies, and <b>Ctrl+V</b> pastes.</li>
+          <li><b>Esc</b> cancels the current tool and returns to selection.</li>
         </ul>
-        <p>Usa <b>Griglia</b> nella barra in alto per mostrare o nascondere le linee
-        di riferimento. Le linee non compaiono nelle esportazioni.</p>
-        <h2>Collegamenti sul foglio</h2>
-        <p>Trascina il nome di un attributo attorno al pallino per riposizionarlo.</p>
-        <p>Passa il cursore su un oggetto e trascina una delle freccette che
-        compaiono per collegarlo a un altro oggetto. Trascina direttamente una
-        cardinalità, un ruolo o una sigla ISA per spostarla.
-        Clicca su un arco per mostrare i cerchi agli attacchi e i quadrati
-        sulle pieghe. I cerchi agganciano il centro di un lato dell'entità
-        o una punta del rombo. I quadrati spostano le pieghe.
-        Allinea i centri dal menu Diagramma per ottenere collegamenti diritti.
-        Maiusc+destro sull'arco permette di ripristinare il percorso automatico.</p>
-        <h2>Gerarchie ISA</h2>
-        <p>Il triangolino punta al padre; i figli si collegano al punto di diramazione.
-        Scegli <b>(t,s)</b> totale sovrapposta, <b>(t,d)</b> totale disgiunta,
-        <b>(p,s)</b> parziale sovrapposta o <b>(p,d)</b> parziale disgiunta.</p>
-        <h2>Note formattate</h2>
-        <p>Con <b>Nota [7]</b> aggiungi testo al diagramma. Nelle proprietà della
-        nota puoi selezionare parole o frasi e applicare <b>grassetto</b>,
-        <i>corsivo</i>, <u>sottolineato</u> e barrato, scegliere carattere,
-        dimensione, colore, allineamento ed elenchi. Le scorciatoie
-        <b>Ctrl+B</b>, <b>Ctrl+I</b> e <b>Ctrl+U</b> funzionano nell'editor.
-        La formattazione viene conservata nel progetto e nelle esportazioni.</p>
-        <h2>Leggere le cardinalità</h2>
-        <p>DrawER usa la notazione Chen con coppie <b>(minimo, massimo)</b> accanto
-        all'entità. La coppia indica a quante occorrenze della relazione partecipa
-        una singola istanza dell'entità: <b>(0,1)</b> zero o una,
-        <b>(1,1)</b> esattamente una, <b>(0,N)</b> zero o molte,
-        <b>(1,N)</b> almeno una.</p>
-        <p>Esempio: <i>Docente (0,N) — Insegna — Corso (1,1)</i> significa che ogni
-        docente può insegnare più corsi e ogni corso ha esattamente un docente.</p>
-        <h2>Dal modello concettuale a SQL</h2>
-        <p>Le entità diventano tabelle. Gli attributi chiave definiscono una PK,
-        anche composta. Le relazioni 1:N diventano chiavi esterne sul lato N,
-        le 1:1 aggiungono un vincolo UNIQUE e le N:M diventano tabelle associative.
-        Gli attributi delle relazioni seguono la stessa trasformazione.
-        Gli attributi multivalore delle entità diventano tabelle separate.</p>
-        <p>L'esportazione ISA usa una tabella per tipo: la PK del figlio è anche FK
-        verso il padre. Totalità e disgiunzione richiedono controlli ulteriori,
-        come trigger o regole applicative. Anche l'obbligo che un'entità partecipi
-        ad almeno una relazione può richiedere vincoli oltre alle sole FK.</p>
-        <p>La validazione segnala schemi incompleti o ambigui. Le relazioni con più
-        di due partecipazioni e gli aggregati multivalore annidati richiedono
-        una trasformazione esplicita prima dell'esportazione SQL.</p>
-        <h2>Salvare ed esportare</h2>
-        <p>Il formato <b>.erdraw</b> conserva il progetto modificabile. Puoi aprire
-        anche i progetti JSON della versione web. Il PNG ha sfondo bianco e segue
-        i bordi del contenuto. SVG preserva la qualità vettoriale.
-        SQL è disponibile per SQLite e PostgreSQL. Prima di esportare un file,
-        salva il progetto e le modifiche correnti in formato .erdraw. DrawER Studio
-        propone il nome del progetto e ricorda separatamente le cartelle dell’ultimo
-        salvataggio e dell’ultima esportazione riuscita.</p>
-        <h2>Guida didattica ed esercizi</h2>
-        <p>Da <b>Aiuto → Guida didattica</b> puoi riprendere il percorso
-        introduttivo e provarne i passaggi sul foglio. In <b>Aiuto → Esercizi
-        formativi</b> trovi tracce con suggerimenti e schemi di partenza facoltativi.</p>
+        <p>Toggle <b>Grid</b> in the top toolbar to show reference lines on the canvas.
+        The grid is hidden in exports.</p>
+        <h2>Connections on the canvas</h2>
+        <p>Drag an attribute name around its dot to reposition it.</p>
+        <p>Hover over an object and drag one of its arrows to another object to connect them.
+        Drag a cardinality, role, or ISA label directly to move it. Select a link to show
+        attachment circles and bend squares. Circles snap to an entity side center or
+        a diamond corner. Squares move bends. Align centers from the Diagram menu for
+        straight connections. Shift+right-click a link to reset its automatic route.</p>
+        <h2>ISA hierarchies</h2>
+        <p>The triangle points to the parent. Children connect to the branch point.
+        Choose <b>(t,s)</b> total overlapping, <b>(t,d)</b> total disjoint,
+        <b>(p,s)</b> partial overlapping, or <b>(p,d)</b> partial disjoint.
+        The notation retains s for overlapping and d for disjoint.</p>
+        <h2>Formatted notes</h2>
+        <p><b>Note [7]</b> adds text to the diagram. In note properties, select text and
+        apply <b>bold</b>, <i>italic</i>, <u>underline</u>, or strikethrough. Choose font,
+        size, color, alignment, and lists. Use <b>Ctrl+B</b>, <b>Ctrl+I</b>, and
+        <b>Ctrl+U</b> for formatting. Formatting is retained in projects and exports.</p>
+        <h2>Reading cardinalities</h2>
+        <p>Read (min,max) at the entity end. It describes how many occurrences of the
+        relationship each entity instance participates in. (0,1) is optional and at
+        most one, (1,1) mandatory and exactly one, (0,N) optional and many,
+        and (1,N) mandatory and at least one.</p>
+        <p>For example, Teacher (0,N) — Teaches — Course (1,1) means a teacher can teach
+        multiple courses and each course has exactly one teacher.</p>
+        <h2>From ER to SQL</h2>
+        <p>Entities become tables. Key attributes define primary keys, including composite
+        keys. A 1:N relationship becomes a foreign key on the N side. N:M becomes a
+        junction table, and 1:1 uses a unique foreign key. Relationship attributes follow
+        the same mapping. Multivalued entity attributes become separate tables.</p>
+        <p>ISA uses table-per-type: each child primary key also references its parent.
+        Totality and disjointness need additional checks, such as triggers or application
+        logic. Minimum participation may require constraints beyond foreign keys.</p>
+        <p>Validation reports incomplete or ambiguous schemas. Relationships with more
+        than two participations and unsupported nested aggregates require explicit
+        restructuring before SQL export.</p>
+        <h2>Saving and exporting</h2>
+        <p><b>.erdraw</b> retains the editable project. JSON projects from the web version
+        can also be opened. PNG has a white background and is cropped to the content.
+        SVG retains vector quality. PDF uses a page sized to the diagram.
+        SQL export supports SQLite and PostgreSQL. Save the current project before
+        exporting. The suggested export name follows the saved project name.
+        Save and export directories are remembered separately.</p>
         """)
         layout.addWidget(browser, 1)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        buttons.button(QDialogButtonBox.StandardButton.Close).setText("Chiudi")
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText("Close")
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)

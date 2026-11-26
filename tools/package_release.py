@@ -1,4 +1,4 @@
-"""Prepara archivi sorgenti e portabile, escludendo ambiente e file temporanei."""
+"""Prepare source and portable archives, excluding environment and temporary files."""
 from pathlib import Path
 import hashlib
 import platform
@@ -14,7 +14,7 @@ def main():
     release=root/'release'
     release.mkdir(exist_ok=True)
     exclusions={'.venv','build','dist','release','verification-binary','__pycache__','.pytest_cache','.git'}
-    source=release/f'DrawER-Studio-v{__version__}-sorgenti.zip'
+    source=release/f'DrawER-Studio-v{__version__}-source.zip'
     created=[source]
     with zipfile.ZipFile(source,'w',zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(root.rglob('*')):
@@ -23,7 +23,7 @@ def main():
                 archive.write(path,Path('DrawER-Studio')/relative)
     bundle=root/'dist'/APP_NAME
     if bundle.is_dir():
-        for name in ('LICENSE','README.md','ARCHITETTURA.md','ANALISI_ORIGINALE.md','THIRD_PARTY_NOTICES.md','VERIFICA.md','CHANGELOG.md','ROADMAP_v1.1.md'):
+        for name in ('LICENSE','README.md','ARCHITECTURE.md','ORIGINAL_ANALYSIS.md','THIRD_PARTY_NOTICES.md','VERIFICATION.md','CHANGELOG.md','ROADMAP_v1.1.md'):
             path=root/name
             if path.exists():shutil.copy2(path,bundle/name)
         target=release/f'DrawER-Studio-v{__version__}-{platform.system()}-{platform.machine()}.zip'

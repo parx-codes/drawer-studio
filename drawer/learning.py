@@ -1,4 +1,4 @@
-"""Percorso didattico e tracce di esercitazione utilizzabili sul foglio."""
+"""Learning guide and exercise prompts for use on the canvas."""
 from dataclasses import dataclass
 
 from PySide6.QtCore import Qt, Signal
@@ -8,14 +8,14 @@ from .model import Document, Node
 
 
 LESSONS = (
-    ("Riconosci le entità", "Scegli Entità oppure premi 1. Fai clic sul foglio e assegna "
-     "un nome all’oggetto che vuoi rappresentare, per esempio Cliente."),
-    ("Aggiungi un identificatore", "Premi 6 e fai clic sull’entità. Aggiungi un attributo "
-     "come id_cliente e contrassegnalo come chiave primaria."),
-    ("Collega due concetti", "Crea una seconda entità e usa Relazione guidata. Decidi per "
-     "ciascuna entità quante volte ogni sua istanza può partecipare."),
-    ("Controlla il risultato", "Premi F7 per verificare lo schema. Se vuoi conservare il "
-     "diagramma premi Ctrl+S, oppure scegli PNG dal menu Esporta."),
+    ("Identify the entities", "Choose Entity or press 1. Click the canvas and enter "
+     "a name for the object you want to model, such as Customer."),
+    ("Add an identifier", "Press 6 and click the entity. Add an attribute "
+     "such as customer_id and mark it as a primary key."),
+    ("Connect two concepts", "Create a second entity and use the Relationship wizard. Decide "
+     "how many times each instance of each entity can participate."),
+    ("Check the result", "Press F7 to validate the schema. To keep the "
+     "diagram, press Ctrl+S or choose PNG from the Export menu."),
 )
 
 
@@ -33,21 +33,21 @@ class Exercise:
 
 
 EXERCISES = (
-    Exercise("Clienti e ordini", ("Cliente", "Ordine"),
-             "Ogni ordine appartiene a un solo cliente. Un cliente può effettuare più ordini. "
-             "Aggiungi una chiave a ogni entità, disegna la relazione e indica le cardinalità.",
-             "Cliente partecipa con (0,N) e Ordine con (1,1). La chiave esterna va in Ordine."),
-    Exercise("Studenti e corsi", ("Studente", "Corso"),
-             "Ogni studente può iscriversi a più corsi e ogni corso può accogliere più studenti. "
-             "Registra la data di ogni iscrizione e verifica lo schema.",
-             "Usa la relazione Iscrizione con (0,N) da entrambi i lati. La data è un attributo "
-             "della relazione e finisce nella tabella associativa."),
-    Exercise("Persone e recapiti", ("Persona", "Studente", "Lavoratore"),
-             "Una persona può essere studente, lavoratore, entrambi o nessuno dei due. "
-             "Ogni persona può avere più recapiti, ciascuno con tipo e valore. Disegna la "
-             "gerarchia e l’aggregato multivalore.",
-             "Scegli ISA parziale sovrapposta (p,s). Collega Studente e Lavoratore alla "
-             "diramazione. Aggiungi tipo e valore al multivalore Recapiti di Persona."),
+    Exercise("Customers and orders", ("Customer", "Order"),
+             "Each order belongs to one customer. A customer can place multiple orders. "
+             "Add a key to each entity, draw the relationship, and set its cardinalities.",
+             "Customer participates with (0,N) and Order with (1,1). The foreign key belongs in Order."),
+    Exercise("Students and courses", ("Student", "Course"),
+             "Each student can enroll in multiple courses, and each course can have multiple students. "
+             "Record the date of each enrollment and validate the schema.",
+             "Use an Enrollment relationship with (0,N) at both ends. The date is an attribute "
+             "of the relationship and belongs in the junction table."),
+    Exercise("People and contact details", ("Person", "Student", "Worker"),
+             "A person can be a student, a worker, both, or neither. "
+             "Each person can have multiple contact details, each with a type and value. Draw the "
+             "hierarchy and the multivalued aggregate.",
+             "Choose partial overlapping ISA (p,s). Connect Student and Worker to the "
+             "branch. Add type and value to the ContactDetails multivalued aggregate of Person."),
 )
 
 
@@ -55,7 +55,7 @@ class LearningDock(QDockWidget):
     starter_requested = Signal(object)
 
     def __init__(self, parent):
-        super().__init__("Guida didattica", parent)
+        super().__init__("Learning guide", parent)
         self.setAllowedAreas(Qt.TopDockWidgetArea | Qt.BottomDockWidgetArea)
         self._step = 0
         self._exercise = None
@@ -74,11 +74,11 @@ class LearningDock(QDockWidget):
             layout.addWidget(label)
         buttons = QHBoxLayout()
         buttons.addStretch()
-        self.starter = QPushButton("Apri schema di partenza")
-        self.tip = QPushButton("Mostra suggerimento")
-        self.back = QPushButton("Indietro")
-        self.next = QPushButton("Avanti")
-        self.skip = QPushButton("Salta guida")
+        self.starter = QPushButton("Open starter diagram")
+        self.tip = QPushButton("Show hint")
+        self.back = QPushButton("Back")
+        self.next = QPushButton("Next")
+        self.skip = QPushButton("Skip guide")
         for button in (self.starter, self.tip, self.back, self.next, self.skip):
             buttons.addWidget(button)
         layout.addLayout(buttons)
@@ -93,18 +93,18 @@ class LearningDock(QDockWidget):
     def start_tutorial(self):
         self._step = 0
         self._exercise = None
-        self.setWindowTitle("Guida didattica")
+        self.setWindowTitle("Learning guide")
         self._show_lesson()
         self.show()
         self.raise_()
 
     def open_exercise(self, exercise):
         self._exercise = exercise
-        self.setWindowTitle("Esercizio formativo")
+        self.setWindowTitle("Practice exercise")
         self.title.setText(exercise.title)
         self.description.setText(exercise.prompt)
         self.context.hide()
-        self.tip.setText("Mostra suggerimento")
+        self.tip.setText("Show hint")
         self._set_buttons(exercise=True)
         self.show()
         self.raise_()
@@ -113,21 +113,21 @@ class LearningDock(QDockWidget):
         if self._exercise is not None:
             return
         mode_help = {
-            'entity': 'Clicca sul foglio per collocare la nuova entità.',
-            'attribute': 'Clicca sull’oggetto a cui appartiene l’attributo.',
-            'connect': 'Clicca sull’origine e poi sull’oggetto da collegare.',
-            'isa': 'Scegli il padre della gerarchia e imposta il tipo di specializzazione.',
+            'entity': 'Click the canvas to place the new entity.',
+            'attribute': 'Click the object that owns the attribute.',
+            'connect': 'Click the source, then the object to connect.',
+            'isa': 'Choose the parent of the hierarchy and set the specialization type.',
         }
         selected = scene.selectedItems()
         item = selected[0] if len(selected) == 1 else None
         if scene.mode in mode_help:
             message = mode_help[scene.mode]
         elif getattr(getattr(item, 'node', None), 'kind', None) == 'entity':
-            message = 'Entità selezionata. Puoi aggiungere una chiave o usare una freccetta per collegarla.'
+            message = 'Entity selected. Add a key or use an arrow to connect it.'
         elif getattr(item, 'link', None):
-            message = 'Collegamento selezionato. Doppio clic per modificare le proprietà.'
+            message = 'Link selected. Double-click to edit its properties.'
         else:
-            message = 'I passaggi della guida si possono provare direttamente sul foglio.'
+            message = 'Try the guide steps directly on the canvas.'
         self.context.setText(message)
 
     def _set_buttons(self, *, exercise):
@@ -135,7 +135,7 @@ class LearningDock(QDockWidget):
         self.tip.setVisible(exercise)
         self.back.setVisible(not exercise)
         self.next.setVisible(not exercise)
-        self.skip.setText("Chiudi esercizio" if exercise else "Salta guida")
+        self.skip.setText("Close exercise" if exercise else "Skip guide")
 
     def _show_lesson(self):
         title, description = LESSONS[self._step]
@@ -144,7 +144,7 @@ class LearningDock(QDockWidget):
         self.context.show()
         self._set_buttons(exercise=False)
         self.back.setEnabled(self._step > 0)
-        self.next.setText("Fine" if self._step == len(LESSONS) - 1 else "Avanti")
+        self.next.setText("Finish" if self._step == len(LESSONS) - 1 else "Next")
 
     def _previous_lesson(self):
         self._step -= 1
@@ -164,4 +164,4 @@ class LearningDock(QDockWidget):
         visible = self.context.isHidden()
         self.context.setText(self._exercise.hint)
         self.context.setVisible(visible)
-        self.tip.setText("Nascondi suggerimento" if visible else "Mostra suggerimento")
+        self.tip.setText("Hide hint" if visible else "Show hint")

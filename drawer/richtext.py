@@ -1,4 +1,4 @@
-"""Editor tipografico delle note e documento condiviso da scena/esportazioni."""
+"""Note typography editor and shared scene/export document."""
 from PySide6.QtCore import Qt, QSignalBlocker, QSize
 from PySide6.QtGui import (QAction, QActionGroup, QColor, QFont, QTextDocument,
     QTextCharFormat, QTextCursor, QTextListFormat, QTextOption, QPalette)
@@ -10,7 +10,7 @@ from .note_html import sanitize_note_html
 
 
 class LocalTextDocument(QTextDocument):
-    """Le note non caricano immagini, file, stili o altre risorse esterne."""
+    """Notes do not load images, files, styles, or other external resources."""
     def loadResource(self, resource_type, name):
         return None
 
@@ -32,17 +32,17 @@ class LocalTextEdit(QTextEdit):
             try:
                 self.textCursor().insertHtml(sanitize_note_html(source.html()))
             except ValueError:
-                # Un incolla enorme o non valido resta semplice testo locale.
+                # An oversized or invalid paste remains plain local text.
                 self.textCursor().insertText(source.text())
         elif source.hasText():
             self.textCursor().insertText(source.text())
 
 
 def create_note_document(node, width: float, ink: QColor) -> QTextDocument:
-    """Restituisce il layout della nota, identico in canvas, PNG, SVG e PDF.
+    """Return the same note layout for canvas, PNG, SVG, and PDF.
 
-    Il chiamante imposta traslazione e ritaglio del painter e chiama
-    document.drawContents(painter). Il documento non possiede il painter.
+    The caller sets painter translation and clipping and calls
+    document.drawContents(painter). The document does not own the painter.
     """
     document = LocalTextDocument()
     document.setDefaultFont(diagram_font())
@@ -68,7 +68,7 @@ def create_note_document(node, width: float, ink: QColor) -> QTextDocument:
 
 
 class RichTextEditor(QWidget):
-    """Formattazione su testo selezionato o sulle successive digitazioni."""
+    """Format selected text or subsequent input."""
     def __init__(self, text='', html='', parent=None):
         super().__init__(parent)
         layout = QVBoxLayout(self)
@@ -84,8 +84,8 @@ class RichTextEditor(QWidget):
         self.toolbar.setIconSize(QSize(16,16))
         self.actions = {}
         for key, label, tip, shortcut in (
-            ('bold','G','Grassetto','Ctrl+B'), ('italic','C','Corsivo','Ctrl+I'),
-            ('underline','S','Sottolineato','Ctrl+U'), ('strike','abc','Barrato',None)):
+            ('bold','B','Bold','Ctrl+B'), ('italic','I','Italic','Ctrl+I'),
+            ('underline','U','Underline','Ctrl+U'), ('strike','abc','Strikethrough',None)):
             action = QAction(label,self)
             action.setObjectName('format_'+key)
             action.setToolTip(tip + (f' ({shortcut})' if shortcut else ''))
@@ -105,7 +105,7 @@ class RichTextEditor(QWidget):
         self.font_family = QFontComboBox(self)
         self.font_family.setObjectName('noteFontFamily')
         self.font_family.setMaximumWidth(155)
-        self.font_family.setToolTip('Carattere')
+        self.font_family.setToolTip('Font')
         self.font_family.currentFontChanged.connect(self._font_family)
         self.toolbar.addWidget(self.font_family)
         self.font_size = QComboBox(self)
@@ -113,11 +113,11 @@ class RichTextEditor(QWidget):
         self.font_size.setEditable(True)
         self.font_size.addItems(['6','8','9','10','11','12','14','16','18','20','24','28','36','48','72','96'])
         self.font_size.setMaximumWidth(70)
-        self.font_size.setToolTip('Dimensione del carattere in punti')
+        self.font_size.setToolTip('Font size in points')
         self.font_size.activated.connect(lambda:self._font_size())
         self.font_size.lineEdit().editingFinished.connect(self._font_size)
         self.toolbar.addWidget(self.font_size)
-        color = QAction('Colore…',self)
+        color = QAction('Color…',self)
         color.setObjectName('format_color')
         color.triggered.connect(self._choose_color)
         self.toolbar.addAction(color)
@@ -128,7 +128,7 @@ class RichTextEditor(QWidget):
         group = QActionGroup(self)
         group.setExclusive(True)
         self.alignment_actions = {}
-        for key,label,alignment in (('left','Sinistra',Qt.AlignLeft),('center','Centro',Qt.AlignHCenter),('right','Destra',Qt.AlignRight),('justify','Giustifica',Qt.AlignJustify)):
+        for key,label,alignment in (('left','Left',Qt.AlignLeft),('center','Center',Qt.AlignHCenter),('right','Right',Qt.AlignRight),('justify','Justify',Qt.AlignJustify)):
             action=QAction(label,self)
             action.setCheckable(True)
             action.setObjectName('align_'+key)
@@ -137,7 +137,7 @@ class RichTextEditor(QWidget):
             self.paragraph_toolbar.addAction(action)
             self.alignment_actions[alignment]=action
         self.paragraph_toolbar.addSeparator()
-        for key,label,style in (('bullets','• Elenco',QTextListFormat.ListDisc),('numbers','1. Elenco',QTextListFormat.ListDecimal)):
+        for key,label,style in (('bullets','• List',QTextListFormat.ListDisc),('numbers','1. List',QTextListFormat.ListDecimal)):
             action=QAction(label,self)
             action.setObjectName('format_'+key)
             action.triggered.connect(lambda checked=False,s=style:self._toggle_list(s))
@@ -181,7 +181,7 @@ class RichTextEditor(QWidget):
     def _choose_color(self):
         current=self.text_edit.textColor()
         if not current.isValid():current=self.palette().color(QPalette.Text)
-        color=QColorDialog.getColor(current,self,'Colore del testo')
+        color=QColorDialog.getColor(current,self,'Text color')
         if color.isValid():self.set_text_color(color)
 
     def set_text_color(self,color):

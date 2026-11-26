@@ -1,95 +1,71 @@
-# Novità di DrawER Studio
+# DrawER Studio changelog
+
+## Unreleased
+
+- Translate the interface, help, examples, diagnostics, and repository documentation into English.
 
 ## 1.0.9
 
-- Prima di esportare, DrawER Studio chiede di salvare il progetto .erdraw
-  con le modifiche correnti e propone lo stesso nome per il file esportato.
-- Salvataggi ed esportazioni ricordano separatamente l’ultima cartella usata.
+- Require saving current changes to the .erdraw project before exporting and suggest the project name for the exported file.
+- Remember the last save and export directories separately.
 
 ## 1.0.8
 
-- Il trascinamento sinistro sposta le relazioni insieme ai loro attributi.
+- Left-drag relationships together with their attributes.
 
 ## 1.0.7
 
-- Trascinamento diretto delle entità insieme a tutti i loro attributi.
-- Guide intelligenti per allineare bordi e centri durante lo spostamento.
-- Computer Modern Roman (CMU Serif) incluso come font predefinito del diagramma.
+- Drag entities directly with all their attributes.
+- Add smart guides for edge and center alignment while moving.
+- Bundle Computer Modern Roman (CMU Serif) as the default diagram font.
 
 ## 1.0.6
 
-- Il nome dell’attributo si trascina attorno al pallino.
-- Il pulsante **Griglia** mostra o nasconde le linee di riferimento sul foglio.
-- Le note si spostano trascinandole con il sinistro e possono avere uno sfondo
-  trasparente o un colore personalizzato.
+- Drag attribute names around their dots.
+- Show or hide canvas reference lines with the **Grid** button.
+- Drag notes with the left mouse button and choose transparent or custom-colored backgrounds.
 
 ## 1.0.5
 
-- Attributi semplici e multivalori si spostano trascinandoli con il sinistro.
+- Left-drag simple and multivalued attributes.
 
 ## 1.0.4
 
-- Il sinistro seleziona un oggetto o un’area. Il destro sposta la vista.
-  Maiusc+sinistro sposta le figure.
-- Gli attributi si attaccano liberamente sul contorno del proprietario.
-  Le cardinalità facoltative appaiono sull’arco e si salvano nel progetto.
-- Gli attributi ripetibili delle entità diventano tabelle separate nell’SQL.
-- Nuove maniglie sui tratti. Le proprietà del collegamento permettono di
-  scegliere i lati di attacco e di ripristinare il percorso automatico.
+- Left-click selects an object or region. Right-drag pans. Shift+left-drag moves shapes.
+- Attach attributes freely along their owner's outline. Optional cardinalities appear on the connection and are saved in the project.
+- Map repeatable entity attributes to separate SQL tables.
+- Add segment handles and link properties for selecting attachment sides and resetting automatic routes.
 
 ## 1.0.3
 
-- Il titolo predefinito si aggiorna al nome del file quando salvi un progetto.
-- I dialoghi di collegamento mostrano solo le cardinalità che puoi impostare.
-  Le freccette appaiono quando passi il cursore su un oggetto.
-- Puoi ridimensionare entità, relazioni, multivalori e note trascinando un
-  angolo. Cardinalità, ruoli e sigle ISA si spostano trascinando il testo.
-- Gli elementi incollati mantengono il nome originale.
-- I PNG hanno sfondo bianco e sono ritagliati ai bordi del diagramma.
-- Al primo avvio appare una guida didattica che puoi saltare o riaprire da
-  **Aiuto**. Lo stesso menu offre tre esercizi con suggerimenti facoltativi.
+- Update the default project title to the filename when saving.
+- Show only applicable cardinalities in connection dialogs. Display connection arrows on hover.
+- Resize entities, relationships, multivalued aggregates, and notes by dragging corners. Move cardinalities, roles, and ISA labels by dragging their text.
+- Preserve original names when pasting items.
+- Export PNG with a white background cropped to the diagram bounds.
+- Show a skippable learning guide on first launch, available again from **Help**. Add three exercises with optional hints to the same menu.
 
 ## 1.0.2 — DrawER Studio
 
-- Il clic sinistro seleziona gli oggetti e permette di spostarli; lo sfondo resta
-  trascinabile per navigare. Destro e selezione rettangolare restano disponibili.
-- I collegamenti mostrano maniglie per scegliere il centro dei quattro lati
-  delle entità o una punta del rombo e per spostare le pieghe in modo ortogonale.
-  Attacchi e percorsi vengono salvati, copiati e ripristinati dalla cronologia.
-- L'aggancio dei centri e i comandi di allineamento eliminano gli scalini quando
-  entità e relazioni sono allineate. Le nuove figure condividono l'altezza standard.
-- Le freccette semitrasparenti permettono di creare collegamenti direttamente
-  sul foglio. I controlli dell'editor non vengono inclusi nelle esportazioni.
-- ISA è rappresentata come collegamento speciale con diramazione ai figli,
-  triangolo verso il padre e sigle (t,s), (t,d), (p,s), (p,d). Il tipo si sceglie
-  da un elenco nelle proprietà.
-- Gli attributi possono appartenere ai multivalori. Gli aggregati semplici sono
-  tradotti in tabelle con componenti, FK al proprietario e chiave locale/indice.
-- Ctrl+X taglia nodi e collegamenti, mantenendo nomi, figli e riferimenti quando
-  vengono incollati nello stesso progetto.
-- Il nome dell'applicazione e dell'eseguibile è **DrawER Studio**. Il marchio
-  mostra Studio in grigio; versione e informazioni sono nella finestra Informazioni.
+- Left-click selects objects and allows moving them. Drag the background to navigate. Right-click and rectangular selection remain available in this version.
+- Add handles at entity side centers and diamond corners, plus orthogonal bend controls. Save, copy, and restore attachments and routes through history.
+- Use center snapping and alignment commands to remove steps between aligned entities and relationships. Give new shapes a shared standard height.
+- Add translucent arrows for creating connections directly on the canvas. Hide editor controls in exports.
+- Render ISA as a special connection with child branches, a triangle pointing to the parent, and (t,s), (t,d), (p,s), or (p,d) labels. Choose the type in properties.
+- Allow attributes to belong to multivalued aggregates. Map simple aggregates to tables with component columns, an owner FK, and a local key or occurrence index.
+- Cut nodes and links with Ctrl+X, preserving names, children, and references when pasting in the same project.
+- Name the app and executable **DrawER Studio**. Show Studio in gray in the branding, and version information in the About dialog.
 
-## 1.0.1 — navigazione e note
+## 1.0.1 — Navigation and notes
 
-- Navigazione del foglio con trascinamento sinistro. Il tasto destro seleziona
-  gli oggetti; trascinandolo si seleziona un'area. Ctrl+destro aggiunge o rimuove
-  elementi dalla selezione. Gli oggetti già selezionati si spostano con il sinistro.
-- Le note nel diagramma supportano grassetto, corsivo, sottolineato, barrato,
-  carattere, dimensione, colore, allineamento ed elenchi. La formattazione si
-  conserva nel progetto e nelle esportazioni PNG, SVG e PDF.
-- L'esempio universitario si trova in **Aiuto → Esempi**. Il pannello di lavoro e
-  i suggerimenti iniziali sono dedicati al progetto corrente.
-- Gli attributi importati fuori griglia mantengono la propria distanza relativa
-  quando viene spostata l'entità proprietaria.
-- Numero di versione visibile nel titolo della finestra e archivi di distribuzione
-  con versione nel nome. Gli archivi precedenti restano disponibili.
+- Pan with left-drag. Right-click selects objects, right-drag selects a region, and Ctrl+right-click toggles selection. Move selected objects with left-drag.
+- Format diagram notes with bold, italic, underline, strikethrough, font, size, color, alignment, and lists. Preserve formatting in projects and PNG, SVG, and PDF exports.
+- Place the university example in **Help → Examples**. Focus the workspace and initial hints on the current project.
+- Preserve relative offsets of imported off-grid attributes when moving their owning entity.
+- Show the version in the window title and release archive names. Keep previous archives available.
 
-I progetti precedenti restano leggibili. Per aprire progetti con note formattate
-serve DrawER Desktop 1.0.1 o successivo.
+Earlier projects remain readable. Formatted notes require DrawER Desktop 1.0.1 or later.
 
-## 1.0.0 — prima versione desktop
+## 1.0.0 — First desktop version
 
-Editor ER nativo, cardinalità, attributi e chiavi composte, ISA, importazione dei
-progetti web, validazione, cronologia, esportazioni grafiche e DDL preliminare
-SQLite/PostgreSQL. L'analisi della web app è in `ANALISI_ORIGINALE.md`.
+Native ER editor, cardinalities, attributes and composite keys, ISA, web project import, validation, history, image exports, and preliminary SQLite/PostgreSQL DDL. See [ORIGINAL_ANALYSIS.md](ORIGINAL_ANALYSIS.md) for the web app analysis.

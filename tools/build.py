@@ -1,4 +1,4 @@
-"""Crea un eseguibile per il sistema operativo corrente con PyInstaller."""
+"""Build an executable for the current operating system with PyInstaller."""
 import argparse
 import os
 from pathlib import Path
@@ -8,7 +8,7 @@ import sys
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--onefile',action='store_true',help='Un singolo file invece della cartella portabile')
+    parser.add_argument('--onefile',action='store_true',help='Create a single executable instead of a portable directory')
     args=parser.parse_args()
     root=Path(__file__).resolve().parent.parent
     sys.path.insert(0,str(root))
@@ -24,7 +24,7 @@ def main():
              '--exclude-module','PySide6.QtQml','--exclude-module','PySide6.QtQuick',str(root/'main.py')]
     environment=dict(os.environ,PYINSTALLER_CONFIG_DIR=str(root/'build'/'.pyinstaller'))
     subprocess.run(command,cwd=root,env=environment,check=True)
-    print('Build completata. Distribuisci tutta la cartella dist/DrawER Studio.' if not args.onefile else 'Build completata: eseguibile in dist/.')
+    print('Build complete. Distribute the entire dist/DrawER Studio directory.' if not args.onefile else 'Build complete: executable in dist/.')
 
 
 if __name__=='__main__':

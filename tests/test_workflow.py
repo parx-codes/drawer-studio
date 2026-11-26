@@ -1,4 +1,4 @@
-"""Percorso da un progetto web incompleto a un modello esportabile."""
+"""Workflow from an incomplete web project to an exportable model."""
 import copy
 import os
 import sqlite3
@@ -18,9 +18,9 @@ from drawer.window import MainWindow
 def test_user_can_repair_legacy_multivalue_without_editing_json(monkeypatch):
     app=QApplication.instance() or QApplication([])
     doc=Document.from_dict({'objects':[
-        {'type':'entity','name':'Persona','x':100,'y':100,'w':160,'h':76},
+        {'type':'entity','name':'Person','x':100,'y':100,'w':160,'h':76},
         {'type':'attribute','name':'id','x':80,'y':40,'parentIdx':0,'isPK':True},
-        {'type':'multivalue','name':'telefono','x':400,'y':100,'w':150,'h':60}],
+        {'type':'multivalue','name':'phone','x':400,'y':100,'w':150,'h':60}],
         'links':[{'srcIdx':0,'tgtIdx':2}]})
     assert any(issue.severity=='error' for issue in validate(doc))
     window=MainWindow(doc,recovery=False)
@@ -36,7 +36,7 @@ def test_user_can_repair_legacy_multivalue_without_editing_json(monkeypatch):
         try:
             connection.executescript(generate_sql(window.document))
             tables={row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-            assert tables=={'Persona','Persona_telefono'}
+            assert tables=={'Person','Person_phone'}
         finally:
             connection.close()
         window.undo()

@@ -1,4 +1,4 @@
-"""Palette coerente per finestre, pannelli e strumenti."""
+"""Consistent palette for windows, panels, and tools."""
 from PySide6.QtGui import QColor, QPalette
 
 

@@ -1,4 +1,4 @@
-"""Gesti reali del foglio: selezione, spostamento, pan e allineamento."""
+"""Real canvas gestures for selection, movement, panning, and alignment."""
 import os
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -24,8 +24,8 @@ def app():
 
 @pytest.fixture
 def editor(app):
-    entity = Node(name='Persona')
-    # Un progetto importato può contenere coordinate non multiple della griglia.
+    entity = Node(name='Person')
+    # An imported project can have coordinates that are not grid multiples.
     key = Node(kind='attribute', name='id', x=-30, y=-70,
                parent_id=entity.id, is_pk=True, nullable=False)
     other = Node(name='Azienda', x=400, y=200)
@@ -70,7 +70,7 @@ def test_right_drag_pans_without_selecting_or_changing_document(editor):
 
 def test_left_click_selects_and_control_toggles_without_opening_menu(editor, monkeypatch):
     def unexpected_menu(*args):
-        pytest.fail('Il semplice clic sinistro non deve aprire un menu.')
+        pytest.fail('A plain left-click must not open a menu.')
     monkeypatch.setattr(editor.scene, 'show_context_menu', unexpected_menu)
     viewport = editor.view.viewport()
     first, other = editor.document.nodes[0], editor.document.nodes[2]
@@ -103,8 +103,8 @@ def test_left_drag_selects_area_without_moving_nodes(editor, additive):
 
 def test_left_drag_moves_entity_with_nested_attributes_once(editor):
     entity, key = editor.document.nodes[:2]
-    group = Node(kind='multivalue', name='Recapiti', x=180, y=120, parent_id=entity.id)
-    part = Node(kind='attribute', name='Telefono', x=310, y=90, parent_id=group.id)
+    group = Node(kind='multivalue', name='ContactDetails', x=180, y=120, parent_id=entity.id)
+    part = Node(kind='attribute', name='Phone', x=310, y=90, parent_id=group.id)
     editor.document.nodes.extend((group, part))
     editor.commit(rebuild=True, selected=[entity.id, key.id, group.id])
     tracked = (entity, key, group, part)
@@ -311,7 +311,7 @@ def test_focus_loss_cancels_marquee_and_preserves_previous_selection(editor):
 
 
 def test_note_moves_with_plain_left_drag(editor):
-    note = Node(kind='text', name='Nota', x=240, y=-90, note_transparent=True)
+    note = Node(kind='text', name='Note', x=240, y=-90, note_transparent=True)
     editor.document.nodes.append(note)
     editor.commit(rebuild=True)
     editor.view.fit_diagram()

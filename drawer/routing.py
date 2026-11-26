@@ -1,10 +1,8 @@
-"""Instradamento ortogonale euristico, con lavoro lineare negli ostacoli.
+"""Heuristic orthogonal routing with work linear in obstacle count.
 
-Il corridoio locale limita gli ostacoli rilevanti; i candidati sono in numero
-costante. Si provano prima L/Z, poi poche deviazioni attorno ai veri blocchi.
-Non è un risolutore globale: in spazi congestionati restituisce il percorso
-con il minor numero di intersezioni tra quelli esaminati.
-"""
+A local corridor limits relevant obstacles and the candidate count is bounded.
+L/Z routes are tried first, then a few detours around actual blockers.
+In congested spaces, return the examined path with the fewest intersections."""
 from PySide6.QtCore import QPointF, QRectF
 
 _STEM = 22
@@ -14,7 +12,7 @@ _EPS = .01
 
 
 def ports(rect):
-    """Porte pubbliche in ordine alto, destra, basso, sinistra."""
+    """Public ports ordered top, right, bottom, left."""
     return [(QPointF(rect.center().x(), rect.top()), QPointF(0, -1)),
             (QPointF(rect.right(), rect.center().y()), QPointF(1, 0)),
             (QPointF(rect.center().x(), rect.bottom()), QPointF(0, 1)),
@@ -22,7 +20,7 @@ def ports(rect):
 
 
 def intersects(a, b, rect):
-    """Intersezione di un segmento ortogonale con l'interno del rettangolo."""
+    """Intersection of an orthogonal segment with the rectangle interior."""
     return _crosses((a.x(), a.y()), (b.x(), b.y()),
                     (rect.left(), rect.top(), rect.right(), rect.bottom()))
 
@@ -75,8 +73,8 @@ def _score(points, rects):
 
 def _solve(source, target, nearby, forced_pair=None, source_port=None, target_port=None):
     starts, ends = _ports(source), _ports(target)
-    # Includere gli interni dei due estremi impedisce percorsi che tornino
-    # attraverso un'entità dopo essere usciti dalla sua porta.
+    # Including both endpoint interiors prevents routes from returning
+    # through an entity after leaving its port.
     rects = [(source[0]+1, source[1]+1, source[2]-1, source[3]-1),
              (target[0]+1, target[1]+1, target[2]-1, target[3]-1)] + nearby
     pairs = [forced_pair] if forced_pair else [(i, j) for i in range(4) for j in range(4)
@@ -87,11 +85,11 @@ def _solve(source, target, nearby, forced_pair=None, source_port=None, target_po
     pair_results = []
     for si, ti in pairs:
         a, b = starts[si][:2], ends[ti][:2]
-        # Percorso diretto: nessuna costruzione dei candidati se è già ottimo.
+        # Return an optimal direct route without constructing candidates.
         dx, dy = b[0]-a[0], b[1]-a[1]
         source_normal, target_normal = starts[si][2:], ends[ti][2:]
-        # Essere allineati non basta: una porta superiore deve uscire in
-        # verticale, mai scorrere tangente lungo il bordo della figura.
+        # Alignment alone is insufficient. A top port must exit
+        # vertically rather than running tangent along the shape border.
         outward = (dx*source_normal[0] + dy*source_normal[1] > _EPS and
                    -dx*target_normal[0] - dy*target_normal[1] > _EPS)
         collinear = (abs(dx*source_normal[1] - dy*source_normal[0]) < _EPS and
@@ -118,8 +116,8 @@ def _solve(source, target, nearby, forced_pair=None, source_port=None, target_po
         pair_results.append((pair_best[0], si, ti, pair_best[1], a, aa, bb, b))
     if best_score < 100000:
         return best, best_pair
-    # Solo se tutti i candidati semplici sono bloccati, fino a sei coppie di
-    # porte e quattro blocchi reali producono un massimo di 96 deviazioni.
+    # Only when all simple candidates are blocked, up to six port pairs
+    # and four actual blockers produce at most 96 detours.
     for _, si, ti, blocks, a, aa, bb, b in sorted(pair_results, key=lambda item: item[0])[:6]:
         for index in sorted(blocks)[:4]:
             left, top, right, bottom = rects[index]
@@ -137,11 +135,11 @@ def _solve(source, target, nearby, forced_pair=None, source_port=None, target_po
 
 
 def route(source: QRectF, target: QRectF, obstacles: list[QRectF], lane=0, source_port=None, target_port=None):
-    """Restituisce punti ortogonali, mantenendo porte distinte per le corsie.
+    """Return orthogonal points with distinct ports for separate lanes.
 
-    Gli ostacoli lontani dal riquadro degli estremi (+80 unità) non entrano
-    nella ricerca. Anche in casi congestionati il numero dei candidati resta
-    limitato, quindi il costo è O(n), senza ricerche su una griglia illimitata.
+    Ignore obstacles outside the endpoint bounds plus 80 units.
+    Candidate count stays bounded even in congested cases, giving O(n)
+    work without searching an unbounded grid.
     """
     src, tgt = _rect(source), _rect(target)
     corridor = (min(src[0], tgt[0])-_CORRIDOR, min(src[1], tgt[1])-_CORRIDOR,
@@ -153,8 +151,8 @@ def route(source: QRectF, target: QRectF, obstacles: list[QRectF], lane=0, sourc
             nearby.append(rect)
     path, pair = _solve(src, tgt, nearby, source_port=source_port, target_port=target_port)
     if lane:
-        # Derivare dalla soluzione base garantisce che lane=1 usi porte
-        # diverse anche quando la base ha già scelto un percorso alternativo.
+        # Deriving from the base solution ensures lane=1 uses different
+        # ports even when the base already chose an alternative route.
         forced = (source_port if source_port is not None else (pair[0]+lane)%4,
                   target_port if target_port is not None else (pair[1]+lane)%4)
         path, _ = _solve(src, tgt, nearby, forced)

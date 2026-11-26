@@ -1,11 +1,11 @@
 {
   "format": "drawer-desktop",
   "schema_version": 2,
-  "title": "Archivio persone",
+  "title": "People directory",
   "nodes": [
     {
       "kind": "entity",
-      "name": "Persona",
+      "name": "Person",
       "x": 300,
       "y": 40,
       "width": 180,
@@ -27,7 +27,7 @@
     },
     {
       "kind": "attribute",
-      "name": "id_persona",
+      "name": "person_id",
       "x": 260,
       "y": -60,
       "width": 160,
@@ -49,7 +49,7 @@
     },
     {
       "kind": "entity",
-      "name": "Lavoratore",
+      "name": "Worker",
       "x": 80,
       "y": 380,
       "width": 160,
@@ -71,7 +71,7 @@
     },
     {
       "kind": "entity",
-      "name": "Studente",
+      "name": "Student",
       "x": 520,
       "y": 380,
       "width": 160,
@@ -93,7 +93,7 @@
     },
     {
       "kind": "isa",
-      "name": "Specializzazione",
+      "name": "Specialization",
       "x": 380.0,
       "y": 250,
       "width": 20,
@@ -115,7 +115,7 @@
     },
     {
       "kind": "multivalue",
-      "name": "Recapiti",
+      "name": "ContactDetails",
       "x": 620,
       "y": 50,
       "width": 150,
@@ -137,7 +137,7 @@
     },
     {
       "kind": "attribute",
-      "name": "tipo",
+      "name": "type",
       "x": 850,
       "y": 0,
       "width": 160,
@@ -159,7 +159,7 @@
     },
     {
       "kind": "attribute",
-      "name": "valore",
+      "name": "value",
       "x": 850,
       "y": 180,
       "width": 160,
@@ -181,7 +181,7 @@
     },
     {
       "kind": "attribute",
-      "name": "matricola",
+      "name": "student_id",
       "x": 650,
       "y": 510,
       "width": 160,
@@ -203,7 +203,7 @@
     },
     {
       "kind": "text",
-      "name": "Archivio persone\nGerarchia totale sovrapposta: una persona può essere lavoratore e studente.\nRecapiti è un aggregato di tipo e valore.",
+      "name": "People directory\nTotal overlapping hierarchy: a person can be both a worker and a student.\nContactDetails is an aggregate of type and value.",
       "x": 70,
       "y": 580,
       "width": 650,
@@ -218,7 +218,7 @@
       "notes": "",
       "isa_total": false,
       "isa_disjoint": true,
-      "text_html": "<p style=\"color:#087f73;font-weight:700;white-space:pre-wrap\">Archivio persone</p><p style=\"white-space:pre-wrap\">Gerarchia <b>totale sovrapposta</b>: una persona può essere lavoratore e studente.</p><p style=\"white-space:pre-wrap\"><i>Recapiti</i> è un aggregato di tipo e valore.</p>",
+      "text_html": "<p style=\"color:#087f73;font-weight:700;white-space:pre-wrap\">People directory</p><p style=\"white-space:pre-wrap\"><b>Total overlapping</b> hierarchy: a person can be both a worker and a student.</p><p style=\"white-space:pre-wrap\"><i>ContactDetails</i> is an aggregate of type and value.</p>",
       "parent_port": null,
       "child_port": null,
       "connection_points": []

@@ -1,4 +1,4 @@
-"""Finestra principale: coordina comandi applicativi, modello e scena."""
+"""Main window coordinating application commands, the model, and the scene."""
 import copy
 import json
 import math
@@ -57,8 +57,8 @@ class MainWindow(QMainWindow):
         self.recovery_path = Path(QStandardPaths.writableLocation(QStandardPaths.AppDataLocation)) / 'recovery.erdraw'
         legacy_recovery=self.recovery_path.parent.parent/'DrawER Desktop'/'recovery.erdraw'
         if recovery and not self.recovery_path.exists() and legacy_recovery.exists():
-            # La nuova identità pubblica non deve nascondere il recupero di una
-            # sessione precedente. Il file viene gestito fino al salvataggio.
+            # The new public name must retain access to recovery from a
+            # previous session. Manage that file until the project is saved.
             self.recovery_path=legacy_recovery
         self.setMinimumSize(1000,680)
         self.resize(1440,900)
@@ -119,46 +119,46 @@ class MainWindow(QMainWindow):
         return action
 
     def _build_actions(self):
-        self.action('new','Nuovo',self.new_document,'Ctrl+N')
-        self.action('open','Apri…',self.open_document,'Ctrl+O')
-        self.action('save','Salva',self.save_document,'Ctrl+S')
-        self.action('saveas','Salva con nome…',lambda:self.save_document(True),'Ctrl+Shift+S')
-        self.action('undo','Annulla',self.undo,'Ctrl+Z')
-        self.action('redo','Ripeti',self.redo,'Ctrl+Shift+Z')
+        self.action('new','New',self.new_document,'Ctrl+N')
+        self.action('open','Open…',self.open_document,'Ctrl+O')
+        self.action('save','Save',self.save_document,'Ctrl+S')
+        self.action('saveas','Save as…',lambda:self.save_document(True),'Ctrl+Shift+S')
+        self.action('undo','Undo',self.undo,'Ctrl+Z')
+        self.action('redo','Redo',self.redo,'Ctrl+Shift+Z')
         self.actions['redo'].setShortcuts([QKeySequence('Ctrl+Shift+Z'),QKeySequence('Ctrl+Y')])
-        self.action('delete','Elimina selezione',self.delete_selection,'Delete')
-        self.action('copy','Copia',self.copy_selection,'Ctrl+C')
-        self.action('cut','Taglia',self.cut_selection,'Ctrl+X')
-        self.action('paste','Incolla',self.paste_selection,'Ctrl+V')
-        self.action('all','Seleziona tutto',self.select_all,'Ctrl+A')
-        self.action('edit','Modifica selezione…',self.edit_selected,'F2')
-        self.action('fit','Adatta al diagramma',self.view.fit_diagram,'Ctrl+0')
-        self.action('zoomin','Ingrandisci',lambda:self.view.zoom(1.2),'Ctrl++')
-        self.action('zoomout','Riduci',lambda:self.view.zoom(1/1.2),'Ctrl+-')
-        self.action('wizard','Relazione guidata…',self.relationship_wizard,'Ctrl+R')
-        self.action('validate','Verifica schema',self.show_validation,'F7')
-        self.action('demo','Apri esempio universitario',self.open_example)
-        self.action('title','Rinomina progetto…',self.rename_document)
-        self.action('help','Guida rapida',lambda:HelpDialog(self).exec(),'F1')
-        self.action('tutorial','Guida didattica…',self.show_tutorial)
-        self.action('about','Informazioni su DrawER Studio…',self.show_about)
-        self.action('theme','Tema scuro',self.toggle_theme,checkable=True)
-        self.action('grid','Griglia',self.toggle_grid,checkable=True).setChecked(self.scene.show_grid)
-        self.action('smartalign','Allineamento intelligente',self.toggle_smart_alignment,
+        self.action('delete','Delete selection',self.delete_selection,'Delete')
+        self.action('copy','Copy',self.copy_selection,'Ctrl+C')
+        self.action('cut','Cut',self.cut_selection,'Ctrl+X')
+        self.action('paste','Paste',self.paste_selection,'Ctrl+V')
+        self.action('all','Select all',self.select_all,'Ctrl+A')
+        self.action('edit','Edit selection…',self.edit_selected,'F2')
+        self.action('fit','Fit diagram',self.view.fit_diagram,'Ctrl+0')
+        self.action('zoomin','Zoom in',lambda:self.view.zoom(1.2),'Ctrl++')
+        self.action('zoomout','Zoom out',lambda:self.view.zoom(1/1.2),'Ctrl+-')
+        self.action('wizard','Relationship wizard…',self.relationship_wizard,'Ctrl+R')
+        self.action('validate','Validate schema',self.show_validation,'F7')
+        self.action('demo','Open university example',self.open_example)
+        self.action('title','Rename project…',self.rename_document)
+        self.action('help','Quick help',lambda:HelpDialog(self).exec(),'F1')
+        self.action('tutorial','Learning guide…',self.show_tutorial)
+        self.action('about','About DrawER Studio…',self.show_about)
+        self.action('theme','Dark theme',self.toggle_theme,checkable=True)
+        self.action('grid','Grid',self.toggle_grid,checkable=True).setChecked(self.scene.show_grid)
+        self.action('smartalign','Smart alignment',self.toggle_smart_alignment,
                     checkable=True).setChecked(self.scene.smart_alignment)
-        self.action('snap','Aggancia alla griglia',self.toggle_snap,checkable=True).setChecked(True)
-        self.action('layout','Disponi automaticamente',self.auto_layout)
-        self.action('alignleft','Allinea a sinistra',lambda:self.align('left'))
-        self.action('aligntop','Allinea in alto',lambda:self.align('top'))
-        self.action('aligncentery','Allinea i centri orizzontalmente',lambda:self.align('centery'))
-        self.action('aligncenterx','Allinea i centri verticalmente',lambda:self.align('centerx'))
+        self.action('snap','Snap to grid',self.toggle_snap,checkable=True).setChecked(True)
+        self.action('layout','Auto layout',self.auto_layout)
+        self.action('alignleft','Align left',lambda:self.align('left'))
+        self.action('aligntop','Align top',lambda:self.align('top'))
+        self.action('aligncentery','Align centers horizontally',lambda:self.align('centery'))
+        self.action('aligncenterx','Align centers vertically',lambda:self.align('centerx'))
         for kind in ('png','svg','pdf'):
-            self.action(kind,'Esporta '+kind.upper()+'…',lambda checked=False,k=kind:self.export_image(k))
+            self.action(kind,'Export '+kind.upper()+'…',lambda checked=False,k=kind:self.export_image(k))
         for dialect,label in (('sqlite','SQLite'),('postgresql','PostgreSQL')):
-            self.action(dialect,'SQL per '+label+'…',lambda checked=False,d=dialect:self.preview_sql(d))
+            self.action(dialect,'SQL for '+label+'…',lambda checked=False,d=dialect:self.preview_sql(d))
         self.mode_group=QActionGroup(self)
-        for mode,label,key in [('select','↖  Seleziona','V'),('entity','▭  Entità','1'),('relation','◇  Relazione','2'),
-                ('multivalue','◎  Multivalore','3'),('isa','△  ISA','4'),('connect','⌁  Collega','5'),('attribute','○  Attributo','6'),('text','T  Nota','7')]:
+        for mode,label,key in [('select','↖  Select','V'),('entity','▭  Entity','1'),('relation','◇  Relationship','2'),
+                ('multivalue','◎  Multivalued','3'),('isa','△  ISA','4'),('connect','⌁  Connect','5'),('attribute','○  Attribute','6'),('text','T  Note','7')]:
             action=self.action('mode_'+mode,label,lambda checked=False,m=mode:self.set_mode(m),key,True)
             self.mode_group.addAction(action)
 
@@ -172,7 +172,7 @@ class MainWindow(QMainWindow):
         row=QHBoxLayout(bar)
         row.setContentsMargins(22,12,18,12)
         titles=QVBoxLayout()
-        eyebrow=QLabel('PROGETTAZIONE CONCETTUALE  /  NOTAZIONE ER')
+        eyebrow=QLabel('CONCEPTUAL DESIGN  /  ER NOTATION')
         eyebrow.setObjectName('eyebrow')
         self.canvas_title=QLabel(self.document.title)
         self.canvas_title.setTextFormat(Qt.PlainText)
@@ -180,7 +180,7 @@ class MainWindow(QMainWindow):
         titles.addWidget(eyebrow)
         titles.addWidget(self.canvas_title)
         row.addLayout(titles,1)
-        fit=QPushButton('Adatta  ⤢')
+        fit=QPushButton('Fit  ⤢')
         fit.clicked.connect(self.view.fit_diagram)
         row.addWidget(fit)
         layout.addWidget(bar)
@@ -188,7 +188,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
 
     def _build_left_panel(self):
-        dock=QDockWidget('SPAZIO DI LAVORO',self)
+        dock=QDockWidget('WORKSPACE',self)
         dock.setFeatures(QDockWidget.NoDockWidgetFeatures)
         dock.setAllowedAreas(Qt.LeftDockWidgetArea)
         dock.setMinimumWidth(245)
@@ -199,11 +199,11 @@ class MainWindow(QMainWindow):
         brand=QLabel('DrawER <span style="color:#87939d">Studio</span>')
         brand.setObjectName('brand')
         layout.addWidget(brand)
-        subtitle=QLabel('Dall’idea allo schema.')
+        subtitle=QLabel('From idea to schema.')
         subtitle.setObjectName('muted')
         layout.addWidget(subtitle)
         layout.addSpacing(16)
-        title=QLabel('STRUMENTI')
+        title=QLabel('TOOLS')
         title.setObjectName('eyebrow')
         layout.addWidget(title)
         grid=QGridLayout()
@@ -216,16 +216,16 @@ class MainWindow(QMainWindow):
             grid.addWidget(button,index//2,index%2)
             self.mode_buttons[mode]=button
         layout.addLayout(grid)
-        wizard=QPushButton('＋  Relazione guidata')
+        wizard=QPushButton('＋  Relationship wizard')
         wizard.setObjectName('primary')
         wizard.clicked.connect(self.relationship_wizard)
         layout.addWidget(wizard)
         layout.addSpacing(18)
-        label=QLabel('ELEMENTI DEL DIAGRAMMA')
+        label=QLabel('DIAGRAM ELEMENTS')
         label.setObjectName('eyebrow')
         layout.addWidget(label)
         self.search=QLineEdit()
-        self.search.setPlaceholderText('Cerca per nome…')
+        self.search.setPlaceholderText('Search by name…')
         self.search.textChanged.connect(self.refresh_tree)
         layout.addWidget(self.search)
         self.tree=QTreeWidget()
@@ -237,16 +237,16 @@ class MainWindow(QMainWindow):
         self.addDockWidget(Qt.LeftDockWidgetArea,dock)
 
     def _build_inspector(self):
-        dock=QDockWidget('PROPRIETÀ',self)
+        dock=QDockWidget('PROPERTIES',self)
         dock.setFeatures(QDockWidget.NoDockWidgetFeatures)
         dock.setMinimumWidth(245)
         dock.setMaximumWidth(330)
         body=QWidget()
         layout=QVBoxLayout(body)
         layout.setContentsMargins(18,18,18,18)
-        self.inspector_type=QLabel('NESSUNA SELEZIONE')
+        self.inspector_type=QLabel('NO SELECTION')
         self.inspector_type.setObjectName('eyebrow')
-        self.inspector_name=QLabel('Inizia con un’entità')
+        self.inspector_name=QLabel('Start with an entity')
         self.inspector_name.setTextFormat(Qt.PlainText)
         self.inspector_name.setObjectName('title')
         self.inspector_name.setWordWrap(True)
@@ -254,28 +254,28 @@ class MainWindow(QMainWindow):
         self.inspector_info.setWordWrap(True)
         self.inspector_info.setTextFormat(Qt.PlainText)
         self.inspector_info.setObjectName('muted')
-        self.edit_button=QPushButton('Modifica proprietà…')
+        self.edit_button=QPushButton('Edit properties…')
         self.edit_button.clicked.connect(self.edit_selected)
-        self.add_attr_button=QPushButton('＋  Attributo')
+        self.add_attr_button=QPushButton('＋  Attribute')
         self.add_attr_button.clicked.connect(self.add_attribute_selected)
         for item in (self.inspector_type,self.inspector_name,self.inspector_info,self.edit_button,self.add_attr_button):
             layout.addWidget(item)
         layout.addStretch()
-        legend=QLabel('LEGGERE IL DIAGRAMMA')
+        legend=QLabel('READING THE DIAGRAM')
         legend.setObjectName('eyebrow')
         layout.addWidget(legend)
-        explainer=QLabel('▭  Entità     ◇  Relazione\n●  Chiave primaria\n○  Attributo     ◎  Aggregato multivalore\n▲  ISA: triangolo verso il padre\n(t,s) totale sovrapposta · (t,d) totale disgiunta\n(p,s) parziale sovrapposta · (p,d) parziale disgiunta\n\n(0,1) facoltativa, al massimo una\n(1,1) obbligatoria, esattamente una\n(0,N) facoltativa, molte\n(1,N) obbligatoria, almeno una')
+        explainer=QLabel('▭  Entity     ◇  Relationship\n●  Primary key\n○  Attribute     ◎  Multivalued aggregate\n▲  ISA: triangle points to parent\n(t,s) total overlapping · (t,d) total disjoint\n(p,s) partial overlapping · (p,d) partial disjoint\n\n(0,1) optional, at most one\n(1,1) mandatory, exactly one\n(0,N) optional, many\n(1,N) mandatory, at least one')
         explainer.setWordWrap(True)
         explainer.setObjectName('muted')
         layout.addWidget(explainer)
-        check=QPushButton('✓  Verifica schema  ·  F7')
+        check=QPushButton('✓  Validate schema  ·  F7')
         check.clicked.connect(self.show_validation)
         layout.addWidget(check)
         dock.setWidget(body)
         self.addDockWidget(Qt.RightDockWidgetArea,dock)
 
     def _build_issues(self):
-        self.issues_dock=QDockWidget('Verifica dello schema',self)
+        self.issues_dock=QDockWidget('Schema validation',self)
         self.issues_list=QListWidget()
         self.issues_list.itemClicked.connect(self.select_issue)
         self.issues_dock.setWidget(self.issues_list)
@@ -284,21 +284,21 @@ class MainWindow(QMainWindow):
 
     def _build_menu_toolbar(self):
         for label,keys in [('File',['new','open','save','saveas','title','png','svg','pdf','sqlite','postgresql']),
-                           ('Modifica',['undo','redo','cut','copy','paste','all','edit','delete']),
-                           ('Diagramma',['wizard','validate','layout','alignleft','aligntop','aligncentery','aligncenterx','smartalign','snap']),
-                           ('Visualizza',['fit','zoomin','zoomout','grid','theme']),('Aiuto',['help','tutorial','about'])]:
+                           ('Edit',['undo','redo','cut','copy','paste','all','edit','delete']),
+                           ('Diagram',['wizard','validate','layout','alignleft','aligntop','aligncentery','aligncenterx','smartalign','snap']),
+                           ('View',['fit','zoomin','zoomout','grid','theme']),('Help',['help','tutorial','about'])]:
             menu=self.menuBar().addMenu(label)
             for key in keys:
                 menu.addAction(self.actions[key])
-            if label=='Aiuto':
-                examples=menu.addMenu('Esempi')
+            if label=='Help':
+                examples=menu.addMenu('Examples')
                 examples.addAction(self.actions['demo'])
-                exercises = menu.addMenu('Esercizi formativi')
+                exercises = menu.addMenu('Practice exercises')
                 for exercise in EXERCISES:
                     action = exercises.addAction(exercise.title)
                     action.triggered.connect(lambda checked=False, entry=exercise:
                                              self.learning.open_exercise(entry))
-        toolbar=QToolBar('Comandi')
+        toolbar=QToolBar('Commands')
         toolbar.setMovable(False)
         self.addToolBar(toolbar)
         for key in ('new','open','save'):
@@ -313,7 +313,7 @@ class MainWindow(QMainWindow):
         from PySide6.QtWidgets import QSizePolicy
         spacer.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Preferred)
         toolbar.addWidget(spacer)
-        for label,keys in [('Esporta ▾',('png','svg','pdf')),('SQL ▾',('sqlite','postgresql'))]:
+        for label,keys in [('Export ▾',('png','svg','pdf')),('SQL ▾',('sqlite','postgresql'))]:
             button=QToolButton()
             button.setText(label)
             button.setPopupMode(QToolButton.InstantPopup)
@@ -357,11 +357,11 @@ class MainWindow(QMainWindow):
         self.scene.snap=self.actions['snap'].isChecked()
 
     def refresh_panels(self):
-        self.canvas_title.setText(self.document.title+(' • modificato' if self.dirty else ''))
+        self.canvas_title.setText(self.document.title+(' • modified' if self.dirty else ''))
         self.setWindowTitle(APP_NAME)
         self.actions['undo'].setEnabled(self.history.can_undo)
         self.actions['redo'].setEnabled(self.history.can_redo)
-        self.count_label.setText(f'{sum(n.kind=="entity" for n in self.document.nodes)} entità  ·  {sum(n.kind=="relation" for n in self.document.nodes)} relazioni')
+        self.count_label.setText(f'{sum(n.kind=="entity" for n in self.document.nodes)} entities  ·  {sum(n.kind=="relation" for n in self.document.nodes)} relationships')
         self.refresh_tree()
         self.update_inspector()
         if self.issues_dock.isVisible():
@@ -396,7 +396,7 @@ class MainWindow(QMainWindow):
 
     def update_inspector(self):
         ids=self.scene.selected_ids()
-        self.edit_button.setText('Modifica proprietà…')
+        self.edit_button.setText('Edit properties…')
         self.edit_button.setEnabled(len(ids)==1)
         node=self.document.node(ids[0]) if len(ids)==1 else None
         self.add_attr_button.setEnabled(bool(node and node.kind in ('entity','relation','multivalue')))
@@ -406,45 +406,45 @@ class MainWindow(QMainWindow):
             info=[]
             if node.kind in ('attribute','multivalue'):
                 if node.kind=='multivalue' and self.document.attributes(node.id):
-                    info += [f'Aggregato di {len(self.document.attributes(node.id))} attributi','Tabella separata nello schema relazionale']
-                else:info += [node.data_type,'Chiave primaria' if node.is_pk else ('Facoltativo (NULL)' if node.nullable else 'Obbligatorio (NOT NULL)')]
-                if node.attribute_card: info.append(f'Cardinalità ({node.attribute_card})')
-                if node.unique: info.append('Valori univoci')
-                if node.derived: info.append('Derivato · escluso dal DDL')
-                if node.kind == 'attribute': info += ['', 'Trascina il nome attorno al pallino.']
+                    info += [f'Aggregate of {len(self.document.attributes(node.id))} attributes','Separate table in the relational schema']
+                else:info += [node.data_type,'Primary key' if node.is_pk else ('Optional (NULL)' if node.nullable else 'Required (NOT NULL)')]
+                if node.attribute_card: info.append(f'Cardinality ({node.attribute_card})')
+                if node.unique: info.append('Unique values')
+                if node.derived: info.append('Derived · excluded from DDL')
+                if node.kind == 'attribute': info += ['', 'Drag the name around the dot.']
             elif node.kind in ('entity','relation'):
-                info.append(f'{len(self.document.attributes(node.id))} attributi')
+                info.append(f'{len(self.document.attributes(node.id))} attributes')
             elif node.kind=='isa':
-                info.append(('Totale' if node.isa_total else 'Parziale')+' · '+('disgiunta' if node.isa_disjoint else 'sovrapposta'))
-            info += [f'Posizione  {node.x:g}, {node.y:g}']
+                info.append(('Total' if node.isa_total else 'Partial')+' · '+('disjoint' if node.isa_disjoint else 'overlapping'))
+            info += [f'Position  {node.x:g}, {node.y:g}']
             if node.kind in ('entity','relation','multivalue','text'):
-                info += ['', 'Trascina un angolo per ridimensionare.']
+                info += ['', 'Drag a corner to resize.']
             if node.notes: info+=['',node.notes]
             self.inspector_info.setText('\n'.join(info))
         elif len(ids)==1:
             link=next((l for l in self.document.links if l.id==ids[0]),None)
             if link:
                 src,tgt=self.document.node(link.source),self.document.node(link.target)
-                self.inspector_type.setText('COLLEGAMENTO')
-                self.inspector_name.setText(link.role or 'Partecipazione')
+                self.inspector_type.setText('LINK')
+                self.inspector_name.setText(link.role or 'Participation')
                 isa=src if src.kind=='isa' else tgt if tgt.kind=='isa' else None
                 if isa:
                     parent=self.document.node(isa.parent_id)
                     child=tgt if src is isa else src
                     code=('t' if isa.isa_total else 'p')+','+('d' if isa.isa_disjoint else 's')
-                    self.inspector_type.setText('GERARCHIA ISA')
+                    self.inspector_type.setText('ISA HIERARCHY')
                     self.inspector_name.setText('('+code+')')
-                    self.inspector_info.setText(f'{child.name} → {parent.name if parent else "Padre mancante"}\n\nIl triangolino punta al padre. Trascina la sigla o le maniglie. Fai doppio clic per modificare il tipo di gerarchia.')
-                    self.edit_button.setText('Modifica gerarchia…')
+                    self.inspector_info.setText(f'{child.name} → {parent.name if parent else "Missing parent"}\n\nThe triangle points to the parent. Drag the label or handles. Double-click to edit the hierarchy type.')
+                    self.edit_button.setText('Edit hierarchy…')
                 else:
                     cards = [f'{node.name} ({card})' for node, card in
                              ((src, link.source_card), (tgt, link.target_card)) if node.kind == 'entity']
-                    cards.append('Trascina le etichette, i cerchi di attacco o i quadrati delle pieghe.')
+                    cards.append('Drag labels, attachment circles, or bend squares.')
                     self.inspector_info.setText('\n\n'.join(cards))
         else:
-            self.inspector_type.setText('SELEZIONE MULTIPLA' if ids else 'NESSUNA SELEZIONE')
-            self.inspector_name.setText(f'{len(ids)} elementi' if ids else 'Inizia con un’entità')
-            self.inspector_info.setText('Trascina entità e relazioni o usa Maiusc+sinistro per spostare gli elementi selezionati.' if ids else 'Trascina col sinistro per selezionare un’area e col destro per spostare la vista. Le freccette permettono di collegare gli oggetti direttamente sul foglio.')
+            self.inspector_type.setText('MULTIPLE SELECTION' if ids else 'NO SELECTION')
+            self.inspector_name.setText(f'{len(ids)} items' if ids else 'Start with an entity')
+            self.inspector_info.setText('Drag entities and relationships or use Shift+left to move selected items.' if ids else 'Left-drag to select an area and right-drag to pan. Use the arrows to connect objects directly on the canvas.')
 
     def commit(self,rebuild=False,selected=None):
         if rebuild:
@@ -475,10 +475,10 @@ class MainWindow(QMainWindow):
         if kind in ('attribute','multivalue','isa'):
             allowed=('entity','relation','multivalue') if kind=='attribute' else ('entity',)
             if not parent or parent.kind not in allowed:
-                self.hint_label.setText('Scegli prima un proprietario valido: '+('entità, relazione o aggregato multivalore.' if kind=='attribute' else 'entità.'))
+                self.hint_label.setText('Choose a valid owner first: '+('entity, relationship, or multivalued aggregate.' if kind=='attribute' else 'entity.'))
                 return
         count=sum(n.kind==kind for n in self.document.nodes)+1
-        node=Node(kind=kind,name=NAMES.get(kind,'Elemento')+'_'+str(count),x=round(point.x()/20)*20,y=round(point.y()/20)*20)
+        node=Node(kind=kind,name=NAMES.get(kind,'Item')+'_'+str(count),x=round(point.x()/20)*20,y=round(point.y()/20)*20)
         if kind in ('attribute','multivalue','isa'):
             node.parent_id=parent.id
             index=len([n for n in self.document.nodes if n.parent_id==parent.id])
@@ -526,7 +526,7 @@ class MainWindow(QMainWindow):
                 self.commit(True,[child.id]);self.set_mode('select');return
         allowed=(s.kind=='entity' and t.kind in ('entity','relation','isa')) or (t.kind=='entity' and s.kind in ('relation','isa'))
         if not allowed or (s.kind=='isa' and s.parent_id==t.id) or (t.kind=='isa' and t.parent_id==s.id):
-            self.hint_label.setText('Collega un’entità a una relazione, a un’altra entità o a un ISA di cui è sottotipo.')
+            self.hint_label.setText('Connect an entity to a relationship, another entity, or its ISA supertype branch.')
             return
         link=Link(source=source,target=target,source_port=source_port,target_port=target_port)
         edited=link if 'isa' in (s.kind,t.kind) else edit_link(self,link,self.document)
@@ -545,8 +545,8 @@ class MainWindow(QMainWindow):
                     if result.parent_id != node.parent_id:
                         result.parent_anchor_angle = result.parent_port = result.child_port = None
                         result.connection_points = []
-                    # Il proprietario appena confermato sostituisce l'eventuale
-                    # arco grafico dei file web; la scena lo genera dal parent_id.
+                    # The newly confirmed owner replaces any graphic edge from
+                    # web files. The scene generates the edge from parent_id.
                     self.document.links=[link for link in self.document.links
                         if {link.source,link.target}!={result.id,result.parent_id}]
                 self.commit(True,[id_])
@@ -588,7 +588,7 @@ class MainWindow(QMainWindow):
     def delete_selection(self):
         ids=set(self.scene.selected_ids())
         if not ids:return
-        # Chiusura transitiva dei figli: nessun attributo o ISA orfano.
+        # Transitive child closure prevents orphan attributes or ISA nodes.
         while True:
             children={n.id for n in self.document.nodes if n.parent_id in ids}
             if children.issubset(ids):break
@@ -610,7 +610,7 @@ class MainWindow(QMainWindow):
         self.clipboard=copy.deepcopy(([n for n in self.document.nodes if n.id in ids],
             [l for l in self.document.links if l.id in ids or (l.source in ids and l.target in ids)]))
         self.clipboard_is_cut=False
-        self.hint_label.setText('Selezione copiata. Ctrl+V per duplicarla.')
+        self.hint_label.setText('Selection copied. Ctrl+V to duplicate it.')
 
     def cut_selection(self):
         if not self.scene.selected_ids():return
@@ -621,7 +621,7 @@ class MainWindow(QMainWindow):
             and (link.source in node_ids or link.target in node_ids)]))
         self.clipboard_is_cut=True
         self.delete_selection()
-        self.hint_label.setText('Selezione tagliata. Ctrl+V per incollarla; Ctrl+Z per ripristinarla.')
+        self.hint_label.setText('Selection cut. Ctrl+V to paste it. Ctrl+Z to restore it.')
 
     def paste_selection(self):
         if not self.clipboard:return
@@ -649,11 +649,11 @@ class MainWindow(QMainWindow):
         self.document.nodes.extend(nodes)
         self.document.links.extend(copied_links)
         if not nodes and not copied_links:
-            self.hint_label.setText('Gli estremi del collegamento non sono presenti in questo progetto.')
+            self.hint_label.setText('The link endpoints are not present in this project.')
             return
         self.commit(True,list(mapping.values()) or [link.id for link in copied_links])
         if self.clipboard_is_cut:self.clipboard=None;self.clipboard_is_cut=False
-        if orphaned:self.hint_label.setText('Elementi incollati: assegna un proprietario nelle proprietà degli attributi o della gerarchia.')
+        if orphaned:self.hint_label.setText('Items pasted: assign an owner in the attribute or hierarchy properties.')
 
     def align(self,direction):
         items=[i for i in self.scene.selectedItems() if hasattr(i,'node')]
@@ -687,9 +687,9 @@ class MainWindow(QMainWindow):
     def populate_issues(self):
         self.issues_list.clear()
         issues=validate(self.document)
-        if not issues:self.issues_list.addItem('✓ Nessun problema strutturale rilevato. Revisiona comunque il modello rispetto ai requisiti del dominio.')
+        if not issues:self.issues_list.addItem('✓ No structural issues found. Review the model against the domain requirements.')
         for issue in issues:
-            item=QListWidgetItem(('ERRORE  ·  ' if issue.severity=='error' else 'AVVISO  ·  ')+issue.message)
+            item=QListWidgetItem(('ERROR  ·  ' if issue.severity=='error' else 'WARNING  ·  ')+issue.message)
             item.setData(Qt.UserRole,issue.node_id)
             self.issues_list.addItem(item)
 
@@ -703,7 +703,7 @@ class MainWindow(QMainWindow):
             self.scene.clearSelection();graphic.setSelected(True);self.view.ensureVisible(graphic,60,60)
 
     def rename_document(self):
-        title,ok=QInputDialog.getText(self,'Nome del progetto','Titolo:',text=self.document.title)
+        title,ok=QInputDialog.getText(self,'Project name','Title:',text=self.document.title)
         if ok and title.strip():
             self.document.title=title.strip();self.commit()
 
@@ -718,7 +718,7 @@ class MainWindow(QMainWindow):
 
     def confirm_discard(self):
         if not self.dirty:return True
-        answer=QMessageBox.question(self,'Modifiche non salvate','Salvare le modifiche al progetto corrente?',QMessageBox.Save|QMessageBox.Discard|QMessageBox.Cancel,QMessageBox.Save)
+        answer=QMessageBox.question(self,'Unsaved changes','Save changes to the current project?',QMessageBox.Save|QMessageBox.Discard|QMessageBox.Cancel,QMessageBox.Save)
         if answer==QMessageBox.Cancel:return False
         return self.save_document() if answer==QMessageBox.Save else True
 
@@ -726,21 +726,21 @@ class MainWindow(QMainWindow):
         if self.confirm_discard():self.replace_document(Document())
 
     def open_document(self):
-        path,_=QFileDialog.getOpenFileName(self,'Apri diagramma','','Diagrammi DrawER (*.erdraw *.json);;Tutti i file (*)')
+        path,_=QFileDialog.getOpenFileName(self,'Open diagram','','DrawER diagrams (*.erdraw *.json);;All files (*)')
         if path:self.load_path(path)
 
     def load_path(self,path):
         try:document=load_document(path)
         except (OSError,ValueError) as error:
-            self.show_error('Apertura non riuscita',error);return
+            self.show_error('Open failed',error);return
         if self.confirm_discard():
             self.replace_document(document,path)
             if any('legacy' in n.notes.lower() or 'importat' in n.notes.lower() for n in document.nodes):
                 self.show_validation()
 
     def open_example(self):
-        self.load_path(resource_root()/'examples'/'universita.erdraw')
-        if self.path and self.path.name=='universita.erdraw':
+        self.load_path(resource_root()/'examples'/'university.erdraw')
+        if self.path and self.path.name=='university.erdraw':
             self.path=None
 
     def maybe_show_tutorial(self):
@@ -770,7 +770,7 @@ class MainWindow(QMainWindow):
         self.settings.sync()
 
     def save_document(self, save_as=False, *, parent=None):
-        # I progetti JSON importati vengono salvati come nuovi file .erdraw.
+        # Imported JSON projects are saved as new .erdraw files.
         path = self.path
         native_path = path is not None and path.suffix.lower() == '.erdraw'
         if save_as or not native_path:
@@ -778,11 +778,11 @@ class MainWindow(QMainWindow):
                 suggested = path
             else:
                 title = self.document.title
-                name = 'diagramma' if title == DEFAULT_TITLE else title.replace('/', '_').replace('\\', '_')
+                name = 'diagram' if title == DEFAULT_TITLE else title.replace('/', '_').replace('\\', '_')
                 fallback = path.absolute().parent if path else Path.home()
                 suggested = self.last_directory('lastProjectDirectory', fallback) / (name + '.erdraw')
             chosen, _ = QFileDialog.getSaveFileName(
-                parent or self, 'Salva progetto', str(suggested), 'Diagramma DrawER (*.erdraw)')
+                parent or self, 'Save project', str(suggested), 'DrawER diagram (*.erdraw)')
             if not chosen:
                 return False
             path = Path(chosen)
@@ -792,7 +792,7 @@ class MainWindow(QMainWindow):
         try:
             save_document(replace(self.document, title=title), path)
         except (OSError, ValueError) as error:
-            self.show_error('Salvataggio non riuscito', error)
+            self.show_error('Save failed', error)
             return False
         if title != self.document.title:
             self.history.update_filename_title(self.document.title, title)
@@ -802,7 +802,7 @@ class MainWindow(QMainWindow):
         self.remember_directory('lastProjectDirectory', path)
         self.clear_recovery()
         self.refresh_panels()
-        self.hint_label.setText('Progetto salvato: ' + str(path))
+        self.hint_label.setText('Project saved: ' + str(path))
         return True
 
     def save_before_export(self, parent=None):
@@ -812,8 +812,8 @@ class MainWindow(QMainWindow):
         if path.is_file() and not self.dirty:
             return True
         answer = QMessageBox.question(
-            parent or self, 'Salva prima di esportare',
-            'Per esportare, salva prima il progetto .erdraw con le modifiche correnti.',
+            parent or self, 'Save before exporting',
+            'Before exporting, save the .erdraw project with its current changes.',
             QMessageBox.Save | QMessageBox.Cancel, QMessageBox.Save)
         return answer == QMessageBox.Save and self.save_document(parent=parent)
 
@@ -822,9 +822,9 @@ class MainWindow(QMainWindow):
             return None
         directory = self.last_directory('lastExportDirectory', self.path.absolute().parent)
         suggested = directory / (self.path.stem + '.' + extension)
-        label = 'Script SQL' if extension == 'sql' else extension.upper()
+        label = 'SQL script' if extension == 'sql' else extension.upper()
         chosen, _ = QFileDialog.getSaveFileName(
-            parent or self, 'Esporta ' + extension.upper(), str(suggested), f'{label} (*.{extension})')
+            parent or self, 'Export ' + extension.upper(), str(suggested), f'{label} (*.{extension})')
         if not chosen:
             return None
         path = Path(chosen)
@@ -833,10 +833,10 @@ class MainWindow(QMainWindow):
         try:
             writer(path)
         except (OSError, ValueError) as error:
-            self.show_error('Esportazione non riuscita', error)
+            self.show_error('Export failed', error)
             return None
         self.remember_directory('lastExportDirectory', path)
-        self.hint_label.setText('Esportato: ' + str(path))
+        self.hint_label.setText('Exported: ' + str(path))
         return path
 
     def export_image(self, kind):
@@ -847,7 +847,7 @@ class MainWindow(QMainWindow):
             sql = generate_sql(self.document, dialect)
         except (ValueError, SqlExportError) as error:
             self.show_validation()
-            self.show_error('Schema da completare', error)
+            self.show_error('Incomplete schema', error)
             return
         SqlPreviewDialog(self, sql, dialect, self.export_file).exec()
 
@@ -855,11 +855,11 @@ class MainWindow(QMainWindow):
         QMessageBox.warning(self,title,str(error))
 
     def show_about(self):
-        QMessageBox.about(self,'Informazioni su '+APP_NAME,
+        QMessageBox.about(self,'About '+APP_NAME,
             f'<h3>DrawER <span style="color:#87939d">Studio</span></h3>'
-            f'<p>Versione {__version__}</p><p>Editor di diagrammi Entità–Relazione.</p>'
-            '<p>Salvataggio locale, esportazione grafica e SQL preliminare.</p>'
-            '<p>I progetti delle versioni precedenti restano importabili.</p>')
+            f'<p>Versione {__version__}</p><p>Entity–Relationship diagram editor.</p>'
+            '<p>Local project storage, image export, and preliminary SQL.</p>'
+            '<p>Projects from previous versions can still be imported.</p>')
 
     def autosave(self):
         if not self.dirty:return
@@ -867,13 +867,13 @@ class MainWindow(QMainWindow):
             self.recovery_path.parent.mkdir(parents=True,exist_ok=True)
             save_document(self.document,self.recovery_path)
         except (OSError,ValueError):
-            self.hint_label.setText('Recupero automatico non disponibile. Salva il progetto manualmente.')
+            self.hint_label.setText('Autosave unavailable. Save the project manually.')
 
     def offer_recovery(self):
-        answer=QMessageBox.question(self,'Recupero automatico','Esiste un diagramma recuperabile da una sessione precedente. Aprirlo?',QMessageBox.Yes|QMessageBox.No)
+        answer=QMessageBox.question(self,'Automatic recovery','A recoverable diagram from a previous session is available. Open it?',QMessageBox.Yes|QMessageBox.No)
         if answer==QMessageBox.Yes:
             try:document=load_document(self.recovery_path)
-            except (OSError,ValueError) as error:self.show_error('Recupero non riuscito',error);return
+            except (OSError,ValueError) as error:self.show_error('Recovery failed',error);return
             if self.confirm_discard():
                 self.replace_document(document)
                 self.saved_signature=''

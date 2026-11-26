@@ -1,9 +1,8 @@
-"""Geometria condivisa dalle maniglie e dal renderer dei collegamenti.
+"""Geometry shared by handles and the connection renderer.
 
-Le porte coincidono sempre con i punti cardinali reali delle forme. I percorsi
-manuali sono polilinee ortogonali persistenti, comprese le coordinate degli
-estremi usate per adattarli quando gli oggetti vengono spostati.
-"""
+Ports coincide with the actual cardinal points of each shape. Manual paths are
+persistent orthogonal polylines, including endpoint coordinates used to adapt
+them when objects move."""
 from PySide6.QtCore import QPointF
 
 from .model import PORTS
@@ -46,8 +45,8 @@ def adapt_manual(points, start, end, start_side, end_side):
         return old
     if (da-db).manhattanLength() < .01:
         return [point+da for point in old]
-    # Aggiornare le pieghe terminali esistenti: aggiungere uno stelo ad ogni
-    # fotogramma farebbe crescere il file durante un normale trascinamento.
+    # Update existing terminal bends. Adding a stem for every
+    # frame would grow the file during ordinary dragging.
     if len(old)<4:
         return orthogonalize([start,start+NORMALS[start_side]*22,
                               end+NORMALS[end_side]*22,end])
@@ -71,10 +70,10 @@ def adapt_manual(points, start, end, start_side, end_side):
 
 
 def shift_corner(points, index, position, *, segment=None):
-    """Sposta il tratto adiacente alla piega lungo l'asse del trascinamento.
+    """Move the segment adjacent to a bend along the drag axis.
 
-    Gli estremi restano sul bordo: quando si muove un tratto terminale si
-    introduce una coppia di pieghe, senza spostare la porta sulla figura.
+    Endpoints stay on the border. Moving a terminal segment introduces
+    a pair of bends without moving the port on the shape.
     """
     initial = [QPointF(point) for point in points]
     delta = position-initial[index]

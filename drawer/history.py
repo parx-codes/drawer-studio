@@ -1,4 +1,4 @@
-"""Cronologia indipendente dalla GUI: una transazione per gesto dell'utente."""
+"""GUI-independent history with one transaction per user gesture."""
 import json
 
 from .model import Document
@@ -24,7 +24,7 @@ class History:
         return True
 
     def update_filename_title(self, previous: str, title: str):
-        """Aggiorna il titolo automatico senza aggiungere un passo di modifica."""
+        """Update the automatic title without adding a history step."""
         for index, state in enumerate(self.states):
             snapshot = json.loads(state)
             if snapshot["title"] == previous:

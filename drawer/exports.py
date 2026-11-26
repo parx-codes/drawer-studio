@@ -1,4 +1,4 @@
-"""Esportazioni dallo stesso renderer dell'editor, senza ritagli delle etichette."""
+"""Exports share the editor renderer and include label bounds."""
 from contextlib import contextmanager
 from math import ceil
 from pathlib import Path
@@ -32,10 +32,10 @@ def clean_scene(scene, *, png=False):
 
 
 def _crop_on_white(image):
-    """Conserva anche i pixel di antialiasing ai bordi delle figure."""
+    """Retain antialiasing pixels at shape edges."""
     alpha = image.convertToFormat(QImage.Format_Alpha8)
     if alpha.isNull():
-        raise ValueError('Memoria insufficiente per ritagliare il PNG.')
+        raise ValueError('Not enough memory to crop the PNG.')
     pixels = alpha.constBits()
     stride, width, height = alpha.bytesPerLine(), alpha.width(), alpha.height()
     left, top, right, bottom = width, height, 0, 0
@@ -48,11 +48,11 @@ def _crop_on_white(image):
             top = min(top, y)
             bottom = y + 1
     if right <= left or bottom <= top:
-        raise ValueError('Nessun contenuto visibile nel diagramma.')
+        raise ValueError('The diagram has no visible content.')
     source = QRect(left, top, right-left, bottom-top)
     result = QImage(source.size(), QImage.Format_RGB32)
     if result.isNull():
-        raise ValueError('Memoria insufficiente per ritagliare il PNG.')
+        raise ValueError('Not enough memory to crop the PNG.')
     result.fill(Qt.white)
     painter = QPainter(result)
     try:
@@ -63,18 +63,18 @@ def _crop_on_white(image):
 
 
 def export_diagram(scene, path, kind):
-    """Renderizza PNG 2x, SVG vettoriale o PDF. Solleva OSError/ValueError."""
+    """Render 2x PNG, vector SVG, or PDF. Raise OSError/ValueError."""
     path = str(Path(path))
     if not scene.document.nodes:
-        raise ValueError('Il diagramma è vuoto.')
+        raise ValueError('The diagram is empty.')
     with clean_scene(scene, png=kind == 'png') as bounds:
         if kind == 'png':
             width, height = ceil(bounds.width()*2), ceil(bounds.height()*2)
             if width * height > 64_000_000 or max(width,height)>24000:
-                raise ValueError('Immagine troppo grande. Usa SVG o PDF per questo diagramma.')
+                raise ValueError('Image too large. Use SVG or PDF for this diagram.')
             device = QImage(width,height,QImage.Format_ARGB32_Premultiplied)
             if device.isNull():
-                raise ValueError('Memoria insufficiente per l’immagine. Usa SVG o PDF.')
+                raise ValueError('Not enough memory for the image. Use SVG or PDF.')
             device.fill(Qt.transparent)
             target = QRectF(0,0,bounds.width()*2,bounds.height()*2)
         elif kind == 'svg':
@@ -83,29 +83,29 @@ def export_diagram(scene, path, kind):
             device.setSize(QSize(round(bounds.width()),round(bounds.height())))
             device.setViewBox(QRectF(0,0,bounds.width(),bounds.height()))
             device.setTitle(scene.document.title)
-            device.setDescription('Diagramma Entità-Relazione generato con DrawER Studio')
+            device.setDescription('Entity–Relationship diagram generated with DrawER Studio')
             target = QRectF(0,0,bounds.width(),bounds.height())
         elif kind == 'pdf':
             device = QPdfWriter(path)
             device.setResolution(144)
             device.setTitle(scene.document.title)
             device.setCreator('DrawER Studio')
-            # Un solo foglio della dimensione del diagramma, senza riduzioni arbitrarie.
+            # Use one page sized to the diagram without arbitrary scaling.
             size = QSizeF(bounds.width()*25.4/96,bounds.height()*25.4/96)
             device.setPageSize(QPageSize(size,QPageSize.Millimeter))
             device.setPageMargins(QMarginsF(0,0,0,0),QPageLayout.Millimeter)
             target = QRectF(0,0,device.width(),device.height())
         else:
-            raise ValueError('Formato di esportazione sconosciuto: '+kind)
+            raise ValueError('Unknown export format: '+kind)
         painter = QPainter()
         if not painter.begin(device):
-            raise OSError('Impossibile scrivere il file di esportazione.')
+            raise OSError('Unable to write the export file.')
         try:
             painter.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing)
             scene.render(painter,target,bounds)
         finally:
             painter.end()
         if kind == 'png' and not _crop_on_white(device).save(path,'PNG'):
-            raise OSError('Impossibile salvare l’immagine PNG.')
+            raise OSError('Unable to save the PNG image.')
     if not Path(path).is_file() or Path(path).stat().st_size == 0:
-        raise OSError('Esportazione non riuscita: file vuoto.')
+        raise OSError('Export failed: empty file.')

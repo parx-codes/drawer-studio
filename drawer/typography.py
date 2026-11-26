@@ -1,4 +1,4 @@
-"""Computer Modern per il diagramma, indipendente dai font installati."""
+"""Bundled Computer Modern diagram font, independent of installed fonts."""
 from functools import cache
 from pathlib import Path
 import sys

@@ -1,4 +1,4 @@
-"""Controlli del foglio: porte di collegamento e maniglie dei percorsi."""
+"""Canvas controls for connection ports and route handles."""
 import math
 from weakref import ref
 
@@ -20,7 +20,7 @@ class PortArrow(QGraphicsObject):
         self.setAcceptedMouseButtons(Qt.LeftButton)
         self.setAcceptHoverEvents(True)
         self.setCursor(Qt.CrossCursor)
-        self.setToolTip('Trascina verso un altro oggetto per collegarlo')
+        self.setToolTip('Drag to another object to connect it')
         self.setOpacity(.25)
         self.hide()
 
@@ -64,7 +64,7 @@ class PortArrow(QGraphicsObject):
 
 
 class ConnectionHandle(QGraphicsObject):
-    """Maniglia indipendente dal livello dell'arco, sempre sopra le figure."""
+    """Handle independent of edge stacking, always above shapes."""
     interactive_handle = True
 
     def __init__(self,edge):
@@ -163,7 +163,7 @@ class ResizeHandle(QGraphicsObject):
         self.setZValue(8)
         self.setAcceptedMouseButtons(Qt.LeftButton)
         self.setCursor(Qt.SizeFDiagCursor if left == top else Qt.SizeBDiagCursor)
-        self.setToolTip("Trascina per ridimensionare")
+        self.setToolTip("Drag to resize")
         self.hide()
 
     @property
@@ -222,7 +222,7 @@ class ResizeHandle(QGraphicsObject):
 
 
 class AttributeName(QGraphicsSimpleTextItem):
-    """Nome trascinabile, indipendente dalla posizione del pallino."""
+    """Draggable name independent of the dot position."""
     interactive_handle = True
 
     def __init__(self, node_item):
@@ -233,7 +233,7 @@ class AttributeName(QGraphicsSimpleTextItem):
         self.setFont(font)
         self.setAcceptedMouseButtons(Qt.LeftButton)
         self.setCursor(Qt.SizeAllCursor)
-        self.setToolTip("Trascina il nome attorno all’attributo")
+        self.setToolTip("Drag the name around the attribute")
         self._dragging = False
         self.update_position()
 
@@ -241,7 +241,7 @@ class AttributeName(QGraphicsSimpleTextItem):
         angle = self.parentItem().node.attribute_name_angle or 0
         direction = QPointF(math.cos(angle), math.sin(angle))
         bounds = self.boundingRect()
-        # Proietta l'ingombro del nome sulla direzione radiale.
+        # Project the name bounds onto the radial direction.
         extent = (abs(direction.x()) * bounds.width() + abs(direction.y()) * bounds.height()) / 2
         self.setPos(direction * (14 + extent) - bounds.center())
 
@@ -297,7 +297,7 @@ class EdgeLabel(QGraphicsSimpleTextItem):
         self._dragging = False
         self.setAcceptedMouseButtons(Qt.LeftButton)
         self.setCursor(Qt.SizeAllCursor)
-        self.setToolTip("Trascina per spostare l’etichetta")
+        self.setToolTip("Drag to move the label")
         self.setZValue(3)
 
     @property

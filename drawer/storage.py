@@ -14,28 +14,28 @@ MAX_FILE_BYTES = 20 * 1024 * 1024
 def load_document(path: str | Path) -> Document:
     target = Path(path)
     if target.stat().st_size > MAX_FILE_BYTES:
-        raise ValueError("Il progetto supera il limite di 20 MiB.")
+        raise ValueError("The project exceeds the 20 MiB limit.")
     with target.open("rb") as stream:
         content = stream.read(MAX_FILE_BYTES + 1)
     if len(content) > MAX_FILE_BYTES:
-        raise ValueError("Il progetto supera il limite di 20 MiB.")
+        raise ValueError("The project exceeds the 20 MiB limit.")
     try:
         data = json.loads(content.decode("utf-8-sig"), parse_constant=_reject_constant,
                           object_pairs_hook=_unique_keys)
         return Document.from_dict(data)
     except (UnicodeDecodeError, json.JSONDecodeError, RecursionError, TypeError) as error:
-        raise ValueError(f"File progetto non valido: {error}") from error
+        raise ValueError(f"Invalid project file: {error}") from error
 
 
 def _reject_constant(value: str):
-    raise ValueError(f"Valore JSON non valido: {value}.")
+    raise ValueError(f"Invalid JSON value: {value}.")
 
 
 def _unique_keys(pairs):
     result = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError(f"Chiave JSON duplicata: {key}.")
+            raise ValueError(f"Duplicate JSON key: {key}.")
         result[key] = value
     return result
 
@@ -50,7 +50,7 @@ def save_document(doc: Document, path: str | Path) -> None:
     Document.from_dict(data)  # Catch broken references before replacing a file.
     content = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     if len(content.encode("utf-8")) > MAX_FILE_BYTES:
-        raise ValueError("Il progetto supera il limite di 20 MiB.")
+        raise ValueError("The project exceeds the 20 MiB limit.")
     target = Path(path)
     temporary: str | None = None
     try:

@@ -1,4 +1,4 @@
-"""Scena Qt: forme ER, collegamenti, selezione e transazioni di trascinamento."""
+"""Qt scene with ER shapes, connections, selection, and drag transactions."""
 import math
 
 from PySide6.QtCore import Qt, Signal, QPointF, QLineF, QRectF, QTimer, QRect, QEvent
@@ -15,8 +15,8 @@ from .connections import EdgeItem
 
 GRID = 20
 ALIGNABLE_KINDS = {'entity', 'relation', 'multivalue', 'text'}
-NAMES = {'entity': 'Entità', 'relation': 'Relazione', 'attribute': 'Attributo',
-         'multivalue': 'Multivalore', 'isa': 'Generalizzazione ISA', 'text': 'Nota'}
+NAMES = {'entity': 'Entity', 'relation': 'Relationship', 'attribute': 'Attribute',
+         'multivalue': 'Multivalued', 'isa': 'ISA generalization', 'text': 'Note'}
 
 
 class NodeItem(QGraphicsObject):
@@ -31,7 +31,7 @@ class NodeItem(QGraphicsObject):
         self.setFlags(QGraphicsItem.ItemIsMovable | QGraphicsItem.ItemIsSelectable | QGraphicsItem.ItemSendsGeometryChanges)
         self.setPos(node.x, node.y)
         self.setZValue(4 if node.kind == "attribute" else 2)
-        self.setToolTip(f'{NAMES[node.kind]} · {node.name}\nDoppio clic per modificare' + ('\n' + node.notes if node.notes else ''))
+        self.setToolTip(f'{NAMES[node.kind]} · {node.name}\nDouble-click to edit' + ('\n' + node.notes if node.notes else ''))
         self.port_arrows = []
         if node.kind in ('entity','relation','multivalue','isa'):
             for side in PORTS:
@@ -194,7 +194,7 @@ class NodeItem(QGraphicsObject):
             if self._resizing or editor.moving_group:
                 return value
             delta = self.pos() - old
-            # Un attributo resta solidale al proprietario, salvo selezione esplicita.
+            # An attribute follows its owner unless explicitly selected.
             for child in editor.node_items.values():
                 if child.node.parent_id == self.node.id and not child.isSelected():
                     editor.following_parent += 1
@@ -292,7 +292,7 @@ class DiagramScene(QGraphicsScene):
             edge.update_path()
 
     def request_edges_refresh(self):
-        # Un solo ricalcolo per evento, anche trascinando molti nodi e figli.
+        # Recalculate once per event, even when dragging many nodes and children.
         if not self.edge_timer.isActive():
             self.edge_timer.start(0)
 
@@ -305,14 +305,14 @@ class DiagramScene(QGraphicsScene):
     def set_mode(self, mode):
         self.cancel_direct_connection()
         self.mode, self.connect_source = mode, None
-        self.hint.emit({'select':'Sinistro: seleziona · destro: naviga · Maiusc+sinistro: sposta le figure',
-                        'connect':'Scegli il primo oggetto, poi il secondo. Esc per annullare.',
-                        'attribute':'Clicca l’entità, la relazione o il multivalore proprietario dell’attributo.',
-                        'multivalue':'Clicca l’entità proprietaria dell’attributo multivalore.',
-                        'isa':'Clicca l’entità supertipo; poi collega ISA ai sottotipi.'}.get(mode, 'Clicca sul foglio per creare: '+NAMES.get(mode,mode)))
+        self.hint.emit({'select':'Left: select · right: pan · Shift+left: move shapes',
+                        'connect':'Choose the first object, then the second. Esc to cancel.',
+                        'attribute':'Click the entity, relationship, or multivalued aggregate that owns the attribute.',
+                        'multivalue':'Click the entity that owns the multivalued attribute.',
+                        'isa':'Click the supertype entity, then connect ISA to its subtypes.'}.get(mode, 'Click the canvas to create: '+NAMES.get(mode,mode)))
 
     def drag_positions(self):
-        """Cattura le posizioni della selezione e di tutti i suoi discendenti."""
+        """Capture positions of the selection and all its descendants."""
         children = {}
         for item in self.node_items.values():
             children.setdefault(item.node.parent_id, []).append(item)
@@ -416,7 +416,7 @@ class DiagramScene(QGraphicsScene):
                         self.connect_source = clicked.object_id
                         self.clearSelection()
                         clicked.setSelected(True)
-                        self.hint.emit('Ora scegli il secondo oggetto.')
+                        self.hint.emit('Now choose the second object.')
                     elif self.connect_source != clicked.object_id:
                         source, self.connect_source = self.connect_source, None
                         self.connect_requested.emit(source,clicked.object_id)
@@ -444,7 +444,7 @@ class DiagramScene(QGraphicsScene):
         self._connection_preview.setAcceptedMouseButtons(Qt.NoButton)
         self._connection_preview.setZValue(10)
         self.addItem(self._connection_preview)
-        self.hint.emit('Rilascia su un altro oggetto per collegarlo. Esc per annullare.')
+        self.hint.emit('Drop on another object to connect it. Esc to cancel.')
 
     def preview_direct_connection(self,position):
         if not self._direct_source:return
@@ -467,7 +467,7 @@ class DiagramScene(QGraphicsScene):
         self.cancel_direct_connection()
         if target_id:
             QTimer.singleShot(0,lambda:self.direct_connect_requested.emit(source,target_id,side,target_side))
-        else:self.hint.emit('Collegamento annullato: rilascia su un oggetto.')
+        else:self.hint.emit('Connection canceled: drop on an object.')
 
     def cancel_direct_connection(self):
         if self._connection_preview is not None:
@@ -485,7 +485,7 @@ class DiagramScene(QGraphicsScene):
         event.accept()
 
     def show_context_menu(self, position, screen_position):
-        """Menu esplicito (Maiusc+destro o tasto Menu), distinto dalla selezione."""
+        """Explicit context menu using Shift+right-click or the Menu key."""
         item = next((candidate for candidate in self.items(position)
                      if isinstance(candidate, AttributeName) or getattr(candidate, 'object_id', None)), None)
         if isinstance(item, AttributeName):
@@ -496,11 +496,11 @@ class DiagramScene(QGraphicsScene):
         self.clearSelection()
         item.setSelected(True)
         menu = QMenu()
-        edit = menu.addAction('Modifica…')
-        attr = menu.addAction('Aggiungi attributo…') if isinstance(item,NodeItem) and item.node.kind in ('entity','relation','multivalue') else None
-        reset = menu.addAction('Ripristina percorso automatico') if isinstance(item,EdgeItem) else None
+        edit = menu.addAction('Edit…')
+        attr = menu.addAction('Add attribute…') if isinstance(item,NodeItem) and item.node.kind in ('entity','relation','multivalue') else None
+        reset = menu.addAction('Reset automatic route') if isinstance(item,EdgeItem) else None
         menu.addSeparator()
-        delete = menu.addAction('Elimina')
+        delete = menu.addAction('Delete')
         chosen = menu.exec(screen_position)
         if chosen == edit:
             self.edit_requested.emit(object_id)
@@ -519,7 +519,7 @@ class DiagramView(QGraphicsView):
     def __init__(self, scene, parent=None):
         super().__init__(scene,parent)
         self.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing)
-        # Il sinistro seleziona, il destro sposta la vista.
+        # Left-click selects and right-drag pans.
         self.setDragMode(QGraphicsView.NoDrag)
         self.setMouseTracking(True)
         self.viewport().setMouseTracking(True)
@@ -796,8 +796,8 @@ class DiagramView(QGraphicsView):
         super().mouseDoubleClickEvent(event)
 
     def contextMenuEvent(self,event):
-        # Il menu nativo sul destro renderebbe difficile la selezione. Il menu
-        # resta disponibile con Maiusc+destro, Menu oppure Maiusc+F10.
+        # The native right-click menu would interfere with selection.
+        # Use Shift+right-click, Menu, or Shift+F10 for the context menu.
         event.accept()
 
     def _keyboard_context_menu(self):

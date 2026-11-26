@@ -1,4 +1,4 @@
-"""Formattazione delle note attraverso scena, progetto, cronologia ed export."""
+"""Note formatting through the scene, project, history, and exports."""
 import os
 
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
@@ -26,8 +26,8 @@ def app():
 
 
 def note(html=None, **kwargs):
-    return Node(kind='text',name='DrawER — nota',width=320,height=120,
-                text_html=html or '<p><span style="color:#d01863;font-size:24pt;font-weight:700;font-style:italic;text-decoration:underline">DrawER — nota</span></p>',
+    return Node(kind='text',name='DrawER — note',width=320,height=120,
+                text_html=html or '<p><span style="color:#d01863;font-size:24pt;font-weight:700;font-style:italic;text-decoration:underline">DrawER — note</span></p>',
                 **kwargs)
 
 
@@ -119,7 +119,7 @@ def test_note_formatting_survives_save_copy_and_history(app,tmp_path):
 
 
 def test_old_plain_note_uses_readable_ink_in_dark_theme(app,tmp_path):
-    original=Node(kind='text',name='Nota precedente',width=320,height=100)
+    original=Node(kind='text',name='Previous note',width=320,height=100)
     scene=DiagramScene(Document(nodes=[original]))
     scene.dark=True
     path=tmp_path/'legacy-dark.png'

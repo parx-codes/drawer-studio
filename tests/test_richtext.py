@@ -1,4 +1,4 @@
-"""Formattazione reale, persistenza e risorse delle note del diagramma."""
+"""Actual formatting, persistence, and resource handling for diagram notes."""
 import os
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
 
@@ -67,10 +67,10 @@ def colored_pixels(image,color):
 def test_html_subset_blocks_resources_and_active_content():
     unsafe='''<html><head><style>p{background:url(file:///secret)}</style></head><body>
     <p onclick="run()" style="color:#00aa44;font-size:18pt;background-image:url(https://bad)">
-    <b>Perché</b> <i>è</i> <u>utile</u><img src="file:///secret"><a href="https://bad">link</a>
+    <b>Why</b> <i>it is</i> <u>useful</u><img src="file:///secret"><a href="https://bad">link</a>
     <script>alert('bad')</script><iframe src="https://bad">hidden</iframe></p></body></html>'''
     safe=sanitize_note_html(unsafe)
-    assert '<b>Perché</b>' in safe and '<i>è</i>' in safe and '<u>utile</u>' in safe
+    assert '<b>Why</b>' in safe and '<i>it is</i>' in safe and '<u>useful</u>' in safe
     assert 'color:#00aa44' in safe and 'font-size:18pt' in safe
     for forbidden in ('onclick','url(','file:','https:','script','iframe','img','hidden','alert('):
         assert forbidden not in safe
@@ -78,23 +78,23 @@ def test_html_subset_blocks_resources_and_active_content():
 
 
 def test_model_loads_old_plain_notes_and_bounds_rich_text():
-    old=Document(nodes=[Node(kind='text',name='Nota della v1.0')]).to_dict()
+    old=Document(nodes=[Node(kind='text',name='Note from v1.0')]).to_dict()
     old['nodes'][0].pop('text_html')
     assert Document.from_dict(old).nodes[0].text_html==''
     rich=Document(nodes=[Node(kind='text',name='à'*5000,text_html='<p><b>à</b></p>')]).to_dict()
     assert len(Document.from_dict(rich).nodes[0].name)==5000
     too_long=deepcopy(rich);too_long['nodes'][0]['text_html']='x'*(MAX_NOTE_HTML+1)
-    with pytest.raises(ValueError,match='Formattazione'):Document.from_dict(too_long)
+    with pytest.raises(ValueError,match='Note formatting'):Document.from_dict(too_long)
     too_long=deepcopy(rich);too_long['nodes'][0]['name']='x'*(MAX_NOTE_TEXT+1)
-    with pytest.raises(ValueError,match='Testo nota'):Document.from_dict(too_long)
-    entity=Document(nodes=[Node(name='E',text_html='<b>non nota</b>')]).to_dict()
-    with pytest.raises(ValueError,match='solo per le note'):Document.from_dict(entity)
+    with pytest.raises(ValueError,match='Note text'):Document.from_dict(too_long)
+    entity=Document(nodes=[Node(name='E',text_html='<b>not a note</b>')]).to_dict()
+    with pytest.raises(ValueError,match='only for diagram notes'):Document.from_dict(entity)
 
 
 def test_imported_html_is_sanitized_without_qt_model_dependencies():
-    raw=Document(nodes=[Node(kind='text',name='Testo',text_html='<p><b>Testo</b><img src="https://bad/x"></p>')]).to_dict()
+    raw=Document(nodes=[Node(kind='text',name='Text',text_html='<p><b>Text</b><img src="https://bad/x"></p>')]).to_dict()
     restored=Document.from_dict(raw)
-    assert restored.nodes[0].text_html=='<p style="white-space:pre-wrap"><b>Testo</b></p>'
+    assert restored.nodes[0].text_html=='<p style="white-space:pre-wrap"><b>Text</b></p>'
 
 
 def test_selected_bold_italic_underline_and_color_roundtrip(editor,tmp_path):
@@ -121,7 +121,7 @@ def test_selected_bold_italic_underline_and_color_roundtrip(editor,tmp_path):
 
 
 def test_strike_alignment_and_lists_survive_html(editor):
-    editor.text_edit.setPlainText('Prima regola\nSeconda regola')
+    editor.text_edit.setPlainText('Prima regola\nSecond regola')
     editor.selectAll()
     editor.actions['strike'].trigger()
     editor.alignment_actions[Qt.AlignRight].trigger()
@@ -138,7 +138,7 @@ def test_strike_alignment_and_lists_survive_html(editor):
 def test_formatting_applies_to_next_typed_characters(editor):
     select(editor,len(editor.toPlainText()),len(editor.toPlainText()))
     editor.actions['bold'].trigger()
-    editor.text_edit.insertPlainText(' nuovo')
+    editor.text_edit.insertPlainText(' new')
     assert char_format(editor.text_edit.document(),len(editor.toPlainText())-1).fontWeight()>=QFont.Bold
 
 
@@ -166,28 +166,28 @@ def test_rich_paste_is_local_text_without_embedded_resources(editor):
     assert editor.text_edit.document().loadResource(QTextDocument.ImageResource,QUrl('file:///tmp/private.png')) is None
 
 
-@pytest.mark.parametrize('html',['','<p>Testo predefinito</p>'])
+@pytest.mark.parametrize('html',['','<p>Text predefinito</p>'])
 def test_default_ink_is_used_for_plain_and_rich_notes(app,html):
-    note=SimpleNamespace(name='Testo predefinito',text_html=html)
+    note=SimpleNamespace(name='Text predefinito',text_html=html)
     document=create_note_document(note,600,QColor('#e60000'))
     assert document.defaultFont().family() == 'CMU Serif'
     assert colored_pixels(render(document),'#e60000')>8
 
 
 def test_cancel_formatted_note_never_mutates_original(app,monkeypatch):
-    node=Node(kind='text',name='Prima',text_html='<p><b>Prima</b></p>')
+    node=Node(kind='text',name='First',text_html='<p><b>Prima</b></p>')
     def cancel(dialog):
         editor=dialog.findChild(RichTextEditor)
-        editor.text_edit.setHtml('<p><i>Modificata</i></p>')
+        editor.text_edit.setHtml('<p><i>Edited</i></p>')
         dialog.reject()
         return dialog.result()
     monkeypatch.setattr(QDialog,'exec',cancel)
     assert edit_node(None,node) is None
-    assert node.name=='Prima' and node.text_html=='<p><b>Prima</b></p>'
+    assert node.name=='First' and node.text_html=='<p><b>Prima</b></p>'
 
 
 def test_dialog_accepts_formatted_note_and_plain_search_text(app,monkeypatch):
-    node=Node(kind='text',name='Prima')
+    node=Node(kind='text',name='First')
     def accept(dialog):
         editor=dialog.findChild(RichTextEditor)
         editor.text_edit.setHtml('<p><b>Regole</b> del dominio</p><p><u>Verifica</u> i minimi.</p>')
@@ -197,4 +197,4 @@ def test_dialog_accepts_formatted_note_and_plain_search_text(app,monkeypatch):
     result=edit_node(None,node)
     assert result.name=='Regole del dominio\nVerifica i minimi.'
     assert result.text_html and 'font-weight:700' in result.text_html
-    assert node.text_html=='' and node.name=='Prima'
+    assert node.text_html=='' and node.name=='First'

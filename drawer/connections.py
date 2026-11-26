@@ -1,4 +1,4 @@
-"""Collegamenti ER editabili: porte, pieghe, cardinalità e freccia ISA."""
+"""Editable ER connections, ports, bends, cardinalities, and ISA arrows."""
 import copy
 import math
 
@@ -23,7 +23,7 @@ class EdgeItem(QGraphicsPathItem):
         self._labels_by_key = {}
         self._triangle=[]
         self.setFlag(QGraphicsItem.ItemIsSelectable)
-        self.setToolTip('Clic per selezionare · cerchi: attacchi · quadrati: pieghe · doppio clic: proprietà')
+        self.setToolTip('Click to select · circles: attachments · squares: bends · double-click: properties')
         self.setZValue(0)
 
     @property
@@ -111,8 +111,8 @@ class EdgeItem(QGraphicsPathItem):
             for end,item,point,following in (('source',self.source_item,self.points[0],self.points[1]),
                                             ('target',self.target_item,self.points[-1],self.points[-2])):
                 if item.node.kind in ('attribute','isa'):
-                    # Una giunzione/circonferenza ha un solo punto geometrico:
-                    # la normale va dedotta dal tratto, non da porte coincidenti.
+                    # A junction/circle has a single geometric point.
+                    # Infer its normal from the segment instead of coincident ports.
                     delta=following-point
                     side=('right' if delta.x()>0 else 'left') if abs(delta.x())>abs(delta.y()) else (
                         'bottom' if delta.y()>0 else 'top')
@@ -232,11 +232,11 @@ class EdgeItem(QGraphicsPathItem):
                 handle.kind,handle.index,position=specifications[i]
                 handle.setPos(position)
                 if handle.kind == 'source' and self.attribute_connection:
-                    tooltip = 'Trascina per scegliere un punto sul contorno'
+                    tooltip = 'Drag to choose a point on the outline'
                 elif handle.kind in ('source', 'target'):
-                    tooltip = 'Trascina su uno dei quattro punti di attacco'
+                    tooltip = 'Drag to one of the four attachment points'
                 else:
-                    tooltip = 'Trascina per spostare il tratto o la piega'
+                    tooltip = 'Drag to move the segment or bend'
                 handle.setToolTip(tooltip)
 
     def itemChange(self,change,value):

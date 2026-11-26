@@ -1,37 +1,35 @@
 # DrawER Studio
 
-DrawER Studio è un editor desktop in italiano per creare diagrammi Entità–Relazione (ER). È pensato per studenti e docenti di basi di dati e per chi progetta schemi di database prima di passare alla loro implementazione.
+DrawER Studio is a desktop editor for Entity–Relationship (ER) diagrams. It is designed for database students, teachers, and anyone who models database schemas before implementing them.
 
-Il progetto è stato sviluppato in **vibe coding insieme all’intelligenza artificiale**. Le funzionalità sono nate da richieste in linguaggio naturale e sono state affinate attraverso prove d’uso, correzioni e test automatici.
+## Features
 
-## Funzionalità
+- **ER modeling.** Draw entities, relationships, attributes, keys, and multivalued aggregates. Model 1:1, 1:N, and N:M relationships with minimum and maximum cardinalities in Chen notation.
+- **ISA hierarchies.** Model total or partial, disjoint or overlapping specializations.
+- **Direct editing.** Resize shapes from their corners, move cardinalities and labels, and adjust connection attachment points and bends.
+- **Formatted notes.** Add text with bold, italic, underline, colors, and lists.
+- **Saving and exporting.** Store editable projects in `.erdraw` format. Export PNG with a white background cropped to the content, SVG, or PDF. Generate preliminary SQL for SQLite and PostgreSQL.
+- **Learning tools.** Follow the contextual guide or try exercises with optional hints in the **Help** menu, which also contains the university example.
 
-- **Modellazione ER.** Disegna entità, relazioni, attributi, chiavi e aggregati multivalore. Rappresenta relazioni 1:1, 1:N e N:M con cardinalità minime e massime in notazione Chen.
-- **Gerarchie ISA.** Rappresenta specializzazioni totali o parziali, disgiunte o sovrapposte.
-- **Modifica diretta.** Ridimensiona le figure dagli angoli, sposta cardinalità ed etichette e regola i punti di attacco e le pieghe dei collegamenti.
-- **Note formattate.** Aggiungi al diagramma testo con grassetto, corsivo, sottolineato, colori ed elenchi.
-- **Salvataggio ed esportazione.** Conserva i progetti modificabili in formato `.erdraw`. Esporta in PNG con sfondo bianco e ritaglio sul contenuto, SVG o PDF. Genera anche SQL preliminare per SQLite e PostgreSQL.
-- **Didattica.** Segui la guida contestuale o prova gli esercizi con suggerimenti facoltativi dal menu **Aiuto**, dove trovi anche l’esempio universitario.
+## Canvas controls
 
-## Comandi sul foglio
+- **Left-click** selects an object. Left-drag an empty area to select a region. **Right-drag** pans the view.
+- **Left-drag** moves an attribute. **Shift+left-drag** moves other selected shapes. Select a connection to drag its attachment points, segments, and labels.
+- Drag an attribute name around its dot. To move the dot or a note, drag the item itself.
+- Toggle **Grid** in the top toolbar to show reference lines. They are hidden in exports. Note properties let you choose a transparent background or a custom color.
+- Attributes can attach anywhere along their owner's outline. Their properties let you enable cardinality and choose (0,1), (1,1), (0,N), or (1,N).
 
-- **Sinistro** per selezionare un oggetto o trascinare un riquadro. **Destro** per spostare la vista.
-- **Sinistro** su un attributo per trascinarlo. **Maiusc+sinistro** per spostare le altre figure. Seleziona un arco per trascinare attacchi, tratti ed etichette.
-- Trascina il nome di un attributo attorno al suo pallino. Per spostare il pallino o una nota, trascina direttamente l’elemento.
-- Usa **Griglia** nella barra in alto per mostrare le linee di riferimento. Restano fuori dalle esportazioni. Nelle proprietà delle note puoi scegliere uno sfondo trasparente o un colore personalizzato.
-- Gli attributi si attaccano lungo tutto il contorno del proprietario. Nelle proprietà puoi attivare la cardinalità e scegliere tra (0,1), (1,1), (0,N) e (1,N).
+Left-drag an entity or relationship to move it together with all its attributes. Smart guides snap edges and centers during movement. Toggle them from **Diagram → Smart alignment**.
 
-Trascina un’entità o una relazione con il sinistro per spostarla insieme a tutti i suoi attributi. Le guide intelligenti agganciano bordi e centri durante lo spostamento e si possono disattivare da **Diagramma → Allineamento intelligente**.
+The default diagram font is **Computer Modern Roman**, using the bundled **CMU Serif** Unicode variant. SVG references the font, while PDF and PNG retain their appearance on other systems.
 
-Il font predefinito del diagramma è **Computer Modern Roman** nella variante Unicode **CMU Serif**, inclusa nell’app. Gli SVG fanno riferimento al font, mentre PDF e PNG mantengono l’aspetto su altri sistemi.
+## Running on Linux
 
-## Avvio su Linux
+The portable **1.0.9** package for Linux x86_64 was verified on Zorin OS 18.1, based on Ubuntu 24.04. Extract the entire archive and launch **DrawER Studio** from the extracted directory. Keep the `_internal` subdirectory next to the executable. The package includes the runtime.
 
-Il pacchetto portabile della versione **1.0.9** per Linux x86_64 è stato verificato su Zorin OS 18.1, basato su Ubuntu 24.04. Estrai tutto l’archivio e avvia **DrawER Studio** dalla cartella estratta, lasciando accanto all’eseguibile la sottocartella `_internal`. Il pacchetto include il runtime.
+## Running from source
 
-## Avvio dai sorgenti
-
-Servono **Python 3.11 o successivo** e le dipendenze elencate in `requirements.txt`. Dalla cartella del progetto, esegui su Linux o macOS:
+Use **Python 3.11 or later** and the dependencies in `requirements.txt`. From the project directory, run the following on Linux or macOS:
 
 ```bash
 python3 -m venv .venv
@@ -40,7 +38,7 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-Su Windows, da PowerShell:
+On Windows, use PowerShell:
 
 ```powershell
 py -3 -m venv .venv
@@ -48,9 +46,9 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-Puoi aprire direttamente un progetto con `python main.py percorso/progetto.erdraw` o caricare l’esempio universitario con `python main.py --demo`. L’eseguibile distribuito è stato verificato su Linux. Windows e macOS richiedono build e verifiche dedicate.
+Open a project directly with `python main.py path/to/project.erdraw` or load the university example with `python main.py --demo`. The distributed executable was verified on Linux. Windows and macOS require dedicated builds and checks.
 
-## Test e build
+## Tests and builds
 
 ```bash
 python -m pip install -r requirements-dev.txt
@@ -58,20 +56,20 @@ python -m pytest -q
 python tools/build.py
 ```
 
-La build usa PyInstaller e genera il pacchetto in `dist/DrawER Studio/`. Su Linux puoi installarlo con `sh tools/install_linux.sh "dist/DrawER Studio" 1.0.9` e aprirlo dal collegamento sulla Scrivania. I sorgenti di ogni rilascio sono pubblicati su `main`.
+The build uses PyInstaller and creates the package in `dist/DrawER Studio/`. On Linux, install it with `sh tools/install_linux.sh "dist/DrawER Studio" 1.0.9` and launch it from the desktop shortcut. Release sources are published on `main`.
 
-## Salvataggio ed esportazione
+## Saving and exporting
 
-Salva il progetto in formato `.erdraw` prima di esportare. Il file PNG, SVG, PDF o SQL prende come nome proposto quello del progetto salvato. L’app ricorda separatamente la cartella dell’ultimo salvataggio e quella dell’ultima esportazione riuscita.
+Save the project in `.erdraw` format before exporting. The suggested PNG, SVG, PDF, or SQL filename follows the saved project name. The app remembers the last save directory and the last successful export directory separately.
 
-## Esportazione SQL
+## SQL export
 
-L’SQL generato è un punto di partenza per lo schema relazionale. Rivedi tipi, chiavi e vincoli prima di usarlo su un database reale. Alcune regole, come la totalità e la disgiunzione nelle gerarchie ISA, possono richiedere trigger o controlli applicativi.
+Generated SQL is a starting point for a relational schema. Review types, keys, and constraints before using it in a real database. Some rules, such as totality and disjointness in ISA hierarchies, may require triggers or application checks.
 
-## Segnalazioni e contributi
+## Issues and contributions
 
-Per segnalare un problema, apri una **Issue** e indica versione, sistema operativo, passaggi per riprodurlo e risultato atteso. Se serve un file di esempio, allega un diagramma privo di dati riservati. Le proposte e le pull request sono benvenute.
+To report a problem, open an **Issue** with the version, operating system, reproduction steps, and expected result. If an example file is needed, attach a diagram without confidential data. Suggestions and pull requests are welcome.
 
-## Licenza
+## License
 
-DrawER Studio è distribuito con licenza [MIT](LICENSE).
+DrawER Studio is distributed under the [MIT License](LICENSE).

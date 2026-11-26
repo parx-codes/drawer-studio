@@ -1,4 +1,4 @@
-"""Flussi reali del foglio Studio: porte, pieghe, aggregati, ISA e clipboard."""
+"""Studio canvas workflows for ports, bends, aggregates, ISA, and clipboard."""
 import copy
 import os
 import sqlite3
@@ -35,7 +35,7 @@ def app():
 
 @pytest.fixture
 def editor(app,monkeypatch):
-    entity=Node(name='Persona',x=0,y=0)
+    entity=Node(name='Person',x=0,y=0)
     relation=Node(kind='relation',name='Possiede',x=360,y=0,width=140,height=80)
     link=Link(entity.id,relation.id)
     window=MainWindow(Document(nodes=[entity,relation],links=[link]),recovery=False)
@@ -138,10 +138,10 @@ def test_visual_arrow_creates_pinned_connection_without_connect_tool(editor):
 @pytest.mark.parametrize('total,disjoint,code',[(True,False,'(t,s)'),(True,True,'(t,d)'),
     (False,False,'(p,s)'),(False,True,'(p,d)')])
 def test_isa_points_at_parent_and_uses_initials(app,total,disjoint,code):
-    parent=Node(name='Persona')
+    parent=Node(name='Person')
     isa=Node(kind='isa',name='ISA',parent_id=parent.id,x=70,y=180,width=20,height=20,
              isa_total=total,isa_disjoint=disjoint)
-    child=Node(name='Studente',x=0,y=320)
+    child=Node(name='Student',x=0,y=320)
     scene=DiagramScene(Document(nodes=[parent,isa,child],links=[Link(isa.id,child.id)]))
     stem=next(edge for edge in scene.edge_items if edge.child is isa)
     tip=stem._triangle[0]
@@ -167,24 +167,24 @@ def test_hierarchy_dialog_offers_four_types(app,monkeypatch,index,flags):
 
 
 def test_attribute_can_be_created_on_multivalue_and_sql_contains_components(editor,monkeypatch):
-    entity=Node(name='Persona')
+    entity=Node(name='Person')
     key=Node(kind='attribute',name='id',is_pk=True,nullable=False,data_type='INTEGER',parent_id=entity.id)
-    multi=Node(kind='multivalue',name='Recapiti',parent_id=entity.id,x=240)
+    multi=Node(kind='multivalue',name='ContactDetails',parent_id=entity.id,x=240)
     editor.replace_document(Document(nodes=[entity,key,multi]))
     monkeypatch.setattr('drawer.window.edit_node',lambda parent,node,doc:node)
     editor.create_object('attribute',QPointF(300,100),multi.id)
     component=editor.document.nodes[-1]
-    component.name='numero';component.data_type='TEXT'
+    component.name='number';component.data_type='TEXT'
     assert component.parent_id==multi.id
     sql=generate_sql(editor.document)
     connection=sqlite3.connect(':memory:')
     try:
         connection.executescript(sql)
-        names={row[1] for row in connection.execute('PRAGMA table_info("Persona_Recapiti")')}
-        assert {'Persona_id','_indice','numero'}<=names
-        assert 'Recapiti' not in names
-        connection.execute('INSERT INTO Persona(id) VALUES (1)')
-        connection.execute('INSERT INTO Persona_Recapiti(Persona_id,_indice,numero) VALUES (1,0,?)',('123',))
+        names={row[1] for row in connection.execute('PRAGMA table_info("Person_ContactDetails")')}
+        assert {'Person_id','_index','number'}<=names
+        assert 'ContactDetails' not in names
+        connection.execute('INSERT INTO Person(id) VALUES (1)')
+        connection.execute('INSERT INTO Person_ContactDetails(Person_id,_index,number) VALUES (1,0,?)',('123',))
         connection.commit()
     finally:connection.close()
 
@@ -198,7 +198,7 @@ def test_cut_paste_keeps_names_children_and_external_links(editor):
     assert editor.document.node(node.id) is None and not editor.document.links
     editor.actions['paste'].trigger()
     pasted=next(n for n in editor.document.nodes if n.kind=='entity')
-    assert pasted.name=='Persona'
+    assert pasted.name=='Person'
     assert editor.document.attributes(pasted.id)[0].name=='id'
     assert len(editor.document.links)==1 and editor.document.links[0].source==pasted.id
     editor.undo();assert not any(n.kind=='entity' for n in editor.document.nodes)
@@ -272,31 +272,31 @@ def test_escape_restores_link_before_endpoint_drag(editor):
 
 
 def test_compound_multivalue_local_key_is_scoped_to_owner():
-    owner=Node(name='Persona')
+    owner=Node(name='Person')
     key=Node(kind='attribute',name='id',is_pk=True,nullable=False,data_type='INTEGER',parent_id=owner.id)
-    multi=Node(kind='multivalue',name='Contatti',parent_id=owner.id)
-    local=Node(kind='attribute',name='tipo',is_pk=True,parent_id=multi.id)
-    value=Node(kind='attribute',name='valore',parent_id=multi.id)
+    multi=Node(kind='multivalue',name='Contacts',parent_id=owner.id)
+    local=Node(kind='attribute',name='type',is_pk=True,parent_id=multi.id)
+    value=Node(kind='attribute',name='value',parent_id=multi.id)
     sql=generate_sql(Document(nodes=[owner,key,multi,local,value]))
     db=sqlite3.connect(':memory:')
     try:
         db.executescript(sql)
-        db.executemany('INSERT INTO Persona(id) VALUES (?)',[(1,),(2,)])
-        db.executemany('INSERT INTO Persona_Contatti(Persona_id,tipo,valore) VALUES (?,?,?)',
-            [(1,'email','uno'),(2,'email','due')])
+        db.executemany('INSERT INTO Person(id) VALUES (?)',[(1,),(2,)])
+        db.executemany('INSERT INTO Person_Contacts(Person_id,type,value) VALUES (?,?,?)',
+            [(1,'email','one'),(2,'email','two')])
         with pytest.raises(sqlite3.IntegrityError):
-            db.execute('INSERT INTO Persona_Contatti(Persona_id,tipo) VALUES (1,?)',('email',))
+            db.execute('INSERT INTO Person_Contacts(Person_id,type) VALUES (1,?)',('email',))
     finally:db.close()
 
 
 def test_selected_isa_branch_edits_hierarchy_without_cardinalities(editor,monkeypatch):
-    parent=Node(name='Persona')
+    parent=Node(name='Person')
     isa=Node(kind='isa',name='ISA',parent_id=parent.id,x=70,y=180,width=20,height=20)
-    child=Node(name='Studente',y=360)
+    child=Node(name='Student',y=360)
     link=Link(isa.id,child.id)
     editor.replace_document(Document(nodes=[parent,isa,child],links=[link]))
     editor.scene.find_item(link.id).setSelected(True)
-    assert editor.inspector_type.text()=='GERARCHIA ISA'
+    assert editor.inspector_type.text()=='ISA HIERARCHY'
     assert '0,N' not in editor.inspector_info.text()
     def choose(parent,node,doc):
         assert node.kind=='isa'
@@ -311,12 +311,12 @@ def test_selected_isa_branch_edits_hierarchy_without_cardinalities(editor,monkey
 
 
 def test_direct_isa_branch_never_opens_cardinality_dialog(editor,monkeypatch):
-    parent=Node(name='Persona')
+    parent=Node(name='Person')
     isa=Node(kind='isa',name='ISA',parent_id=parent.id,x=70,y=180,width=20,height=20)
-    child=Node(name='Studente',x=0,y=360)
+    child=Node(name='Student',x=0,y=360)
     editor.replace_document(Document(nodes=[parent,isa,child]))
     QApplication.processEvents()
-    monkeypatch.setattr('drawer.window.edit_link',lambda *args:pytest.fail('Una ISA non ha cardinalità.'))
+    monkeypatch.setattr('drawer.window.edit_link',lambda *args:pytest.fail('ISA has no cardinality.'))
     source=editor.scene.node_items[isa.id]
     arrow=next(arrow for arrow in source.port_arrows if arrow.side=='bottom')
     QTest.mouseMove(editor.view.viewport(), editor.view.mapFromScene(source.sceneBoundingRect().center()))
@@ -400,8 +400,8 @@ def test_rename_keeps_previous_recovery_discoverable(app,tmp_path,monkeypatch):
 
 
 def test_attribute_anchor_and_cardinality_survive_save_and_paste(editor, tmp_path):
-    owner = Node(name='Persona')
-    attribute = Node(kind='attribute', name='telefono', parent_id=owner.id,
+    owner = Node(name='Person')
+    attribute = Node(kind='attribute', name='phone', parent_id=owner.id,
                      attribute_card='1,N', x=300, y=40)
     editor.replace_document(Document(nodes=[owner, attribute]))
     edge = editor.scene.edge_items[0]
@@ -425,9 +425,9 @@ def test_attribute_anchor_and_cardinality_survive_save_and_paste(editor, tmp_pat
 
 
 def test_manual_isa_branch_preserves_junction_normal_when_child_moves(editor):
-    parent=Node(name='Persona')
+    parent=Node(name='Person')
     isa=Node(kind='isa',name='ISA',parent_id=parent.id,x=70,y=160,width=20,height=20)
-    child=Node(name='Studente',x=360,y=130)
+    child=Node(name='Student',x=360,y=130)
     link=Link(isa.id,child.id,source_port='right',target_port='left')
     editor.replace_document(Document(nodes=[parent,isa,child],links=[link]))
     edge=next(e for e in editor.scene.edge_items if e.link);edge.setSelected(True)
@@ -455,24 +455,24 @@ def test_save_names_untitled_project_and_reopen_uses_file_stem(editor, tmp_path,
     assert editor.document.title == 'Archivio clienti'
     editor.redo()
     assert not editor.dirty
-    legacy = tmp_path / 'Vecchio progetto.erdraw'
+    legacy = tmp_path / 'Old project.erdraw'
     save_document(Document(), legacy)
     editor.load_path(legacy)
-    assert editor.canvas_title.text() == 'Vecchio progetto'
+    assert editor.canvas_title.text() == 'Old project'
 
 
 def test_save_as_updates_filename_title_and_preserves_explicit_title(editor, tmp_path, monkeypatch):
-    editor.path = tmp_path / 'Prima.erdraw'
-    editor.document.title = 'Prima'
+    editor.path = tmp_path / 'First.erdraw'
+    editor.document.title = 'First'
     editor.commit()
-    target = tmp_path / 'Seconda.erdraw'
+    target = tmp_path / 'Second.erdraw'
     monkeypatch.setattr(QFileDialog, 'getSaveFileName', lambda *args: (str(target), ''))
     assert editor.save_document(True)
-    assert load_document(target).title == 'Seconda'
-    editor.document.title = 'Titolo personalizzato'
+    assert load_document(target).title == 'Second'
+    editor.document.title = 'Title personalizzato'
     editor.commit()
     assert editor.save_document()
-    assert load_document(target).title == 'Titolo personalizzato'
+    assert load_document(target).title == 'Title personalizzato'
 
 
 def test_port_arrows_only_show_on_hover_and_stay_reachable(editor):
@@ -555,7 +555,7 @@ def test_drag_label_saves_position_and_undoes(editor, tmp_path, key):
         owner = junction
     else:
         owner = editor.document.links[0]
-        owner.role = 'proprietario'
+        owner.role = 'owner'
         editor.commit()
     edge = editor.scene.edge_items[0]
     label = next(label for label in edge.labels if label.key == key)
@@ -579,15 +579,15 @@ def test_tutorial_first_run_skip_replay_and_exercise_menu(editor, tmp_path):
     editor.maybe_show_tutorial()
     assert editor.learning.isVisible()
     editor.set_mode('attribute')
-    assert 'appartiene' in editor.learning.context.text()
+    assert 'owns' in editor.learning.context.text()
     editor.learning.skip.click()
     editor.settings = QSettings(str(tmp_path / 'settings.ini'), QSettings.IniFormat)
     editor.maybe_show_tutorial()
     assert not editor.learning.isVisible()
     editor.actions['tutorial'].trigger()
     assert editor.learning.isVisible() and editor.learning.title.text().startswith('1/4')
-    help_menu = next(action.menu() for action in editor.menuBar().actions() if action.text() == 'Aiuto')
-    exercise_menu = next(action.menu() for action in help_menu.actions() if action.text() == 'Esercizi formativi')
+    help_menu = next(action.menu() for action in editor.menuBar().actions() if action.text() == 'Help')
+    exercise_menu = next(action.menu() for action in help_menu.actions() if action.text() == 'Practice exercises')
     assert len(exercise_menu.actions()) == 3
     current = editor.document
     exercise_menu.actions()[1].trigger()
@@ -595,13 +595,13 @@ def test_tutorial_first_run_skip_replay_and_exercise_menu(editor, tmp_path):
     editor.learning.tip.click()
     assert '(0,N)' in editor.learning.context.text()
     editor.learning.starter.click()
-    assert [node.name for node in editor.document.nodes] == ['Studente', 'Corso']
+    assert [node.name for node in editor.document.nodes] == ['Student', 'Course']
     assert editor.path is None
 
 
 def test_attribute_name_orbits_independently_and_saves(editor, tmp_path):
-    owner = Node(name='Persona')
-    attribute = Node(kind='attribute', name='Telefono', parent_id=owner.id,
+    owner = Node(name='Person')
+    attribute = Node(kind='attribute', name='Phone', parent_id=owner.id,
                      x=220, y=140, attribute_card='1,N')
     editor.replace_document(Document(nodes=[owner, attribute]))
     item = editor.scene.node_items[attribute.id]
@@ -645,27 +645,27 @@ def test_grid_toggle_changes_preview_but_not_exports(editor, tmp_path):
 
 
 def test_export_requires_successful_native_save_and_uses_erdraw_filename(editor, tmp_path, monkeypatch):
-    target = tmp_path / 'Progetto v2.erdraw'
+    target = tmp_path / 'Project v2.erdraw'
     image = target.with_suffix('.png')
     editor.settings = QSettings(str(tmp_path / 'settings.ini'), QSettings.IniFormat)
-    editor.document.title = 'Titolo interno'
+    editor.document.title = 'Title interno'
     editor.commit()
     dialogs = []
     answers = iter(['', str(target), str(image)])
 
     def choose(parent, title, suggested, filters):
         dialogs.append((title, Path(suggested)))
-        if title == 'Esporta PNG':
-            assert load_document(target).title == 'Titolo interno'
+        if title == 'Export PNG':
+            assert load_document(target).title == 'Title interno'
         return next(answers), ''
 
     monkeypatch.setattr(QFileDialog, 'getSaveFileName', choose)
     editor.export_image('png')
-    assert [title for title, _ in dialogs] == ['Salva progetto']
+    assert [title for title, _ in dialogs] == ['Save project']
     assert not editor.settings.contains('lastProjectDirectory')
     assert not editor.settings.contains('lastExportDirectory')
     editor.export_image('png')
-    assert dialogs[-1] == ('Esporta PNG', image)
+    assert dialogs[-1] == ('Export PNG', image)
     assert image.is_file()
 
 
@@ -676,11 +676,11 @@ def test_remembers_separate_project_and_export_directories_across_windows(editor
     settings = tmp_path / 'settings.ini'
     editor.settings = QSettings(str(settings), QSettings.IniFormat)
     choices = iter([
-        ('Salva progetto', None, projects / 'Prima.erdraw'),
-        ('Esporta SVG', projects / 'Prima.svg', exports / 'Vista.svg'),
-        ('Salva progetto', projects / 'diagramma.erdraw', projects / 'Seconda.erdraw'),
-        ('Esporta PDF', exports / 'Seconda.pdf', ''),
-        ('Esporta SQL', exports / 'Seconda.sql', exports / 'Seconda.sql'),
+        ('Save project', None, projects / 'First.erdraw'),
+        ('Export SVG', projects / 'First.svg', exports / 'View.svg'),
+        ('Save project', projects / 'diagram.erdraw', projects / 'Second.erdraw'),
+        ('Export PDF', exports / 'Second.pdf', ''),
+        ('Export SQL', exports / 'Second.sql', exports / 'Second.sql'),
     ])
 
     def choose(parent, title, suggested, filters):
@@ -693,33 +693,33 @@ def test_remembers_separate_project_and_export_directories_across_windows(editor
     monkeypatch.setattr(QFileDialog, 'getSaveFileName', choose)
     assert editor.save_document()
     editor.export_image('svg')
-    assert (exports / 'Vista.svg').is_file()
-    next_window = MainWindow(Document(nodes=[Node(name='Nuova')]), recovery=False)
+    assert (exports / 'View.svg').is_file()
+    next_window = MainWindow(Document(nodes=[Node(name='New')]), recovery=False)
     try:
         next_window.settings = QSettings(str(settings), QSettings.IniFormat)
         assert next_window.save_document()
         next_window.export_image('pdf')
-        assert not (exports / 'Seconda.pdf').exists()
+        assert not (exports / 'Second.pdf').exists()
         output = next_window.export_file('sql', lambda path: path.write_text('SELECT 1;'))
-        assert output == exports / 'Seconda.sql' and output.read_text() == 'SELECT 1;'
+        assert output == exports / 'Second.sql' and output.read_text() == 'SELECT 1;'
     finally:
         next_window.close()
         next_window.deleteLater()
 
 
 def test_export_of_modified_project_requires_save_or_cancel(editor, tmp_path, monkeypatch):
-    project = tmp_path / 'Persona.erdraw'
+    project = tmp_path / 'Person.erdraw'
     editor.settings = QSettings(str(tmp_path / 'settings.ini'), QSettings.IniFormat)
     save_document(editor.document, project)
     editor.path = project
-    editor.document.nodes[0].name = 'Cliente'
+    editor.document.nodes[0].name = 'Customer'
     editor.commit()
     outcomes = iter([QMessageBox.Cancel, QMessageBox.Save])
     monkeypatch.setattr(QMessageBox, 'question', lambda *args: next(outcomes))
     output = project.with_suffix('.pdf')
 
     def choose(*args):
-        assert load_document(project).nodes[0].name == 'Cliente'
+        assert load_document(project).nodes[0].name == 'Customer'
         return str(output), ''
 
     monkeypatch.setattr(QFileDialog, 'getSaveFileName', choose)
@@ -730,30 +730,30 @@ def test_export_of_modified_project_requires_save_or_cancel(editor, tmp_path, mo
 
 
 def test_failed_writes_do_not_change_remembered_directories(editor, tmp_path, monkeypatch):
-    old = tmp_path / 'precedente'
+    old = tmp_path / 'previous'
     old.mkdir()
     editor.settings = QSettings(str(tmp_path / 'settings.ini'), QSettings.IniFormat)
     editor.settings.setValue('lastProjectDirectory', str(old))
     editor.settings.setValue('lastExportDirectory', str(old))
     errors = []
     monkeypatch.setattr(editor, 'show_error', lambda title, error: errors.append(title))
-    project = tmp_path / 'Prima.erdraw'
+    project = tmp_path / 'First.erdraw'
     calls = []
 
     def choose(parent, title, *args):
         calls.append(title)
-        return str(project if title == 'Salva progetto' else tmp_path / 'Prima.png'), ''
+        return str(project if title == 'Save project' else tmp_path / 'First.png'), ''
 
     def fail(*args):
-        raise OSError('Disco non scrivibile')
+        raise OSError('Disk is not writable')
 
     monkeypatch.setattr(QFileDialog, 'getSaveFileName', choose)
     with monkeypatch.context() as failure:
         failure.setattr('drawer.window.save_document', fail)
         editor.export_image('png')
-        assert calls == ['Salva progetto']
+        assert calls == ['Save project']
         assert editor.settings.value('lastProjectDirectory') == str(old)
     assert editor.save_document()
     assert editor.export_file('png', fail) is None
-    assert errors == ['Salvataggio non riuscito', 'Esportazione non riuscita']
+    assert errors == ['Save failed', 'Export failed']
     assert editor.settings.value('lastExportDirectory') == str(old)

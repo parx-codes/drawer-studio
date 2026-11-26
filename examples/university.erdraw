@@ -1,11 +1,11 @@
 {
   "format": "drawer-desktop",
   "schema_version": 2,
-  "title": "Università · iscrizioni e docenti",
+  "title": "University · enrollments and teachers",
   "nodes": [
     {
       "kind": "entity",
-      "name": "Studente",
+      "name": "Student",
       "x": 60,
       "y": 220,
       "width": 160,
@@ -27,7 +27,7 @@
     },
     {
       "kind": "entity",
-      "name": "Corso",
+      "name": "Course",
       "x": 700,
       "y": 220,
       "width": 160,
@@ -49,7 +49,7 @@
     },
     {
       "kind": "entity",
-      "name": "Docente",
+      "name": "Teacher",
       "x": 700,
       "y": 620,
       "width": 160,
@@ -71,7 +71,7 @@
     },
     {
       "kind": "relation",
-      "name": "Iscrizione",
+      "name": "Enrollment",
       "x": 380,
       "y": 220,
       "width": 170,
@@ -93,7 +93,7 @@
     },
     {
       "kind": "relation",
-      "name": "Insegna",
+      "name": "Teaches",
       "x": 700,
       "y": 420,
       "width": 160,
@@ -115,7 +115,7 @@
     },
     {
       "kind": "attribute",
-      "name": "matricola",
+      "name": "student_id",
       "x": 20,
       "y": 80,
       "width": 140,
@@ -137,7 +137,7 @@
     },
     {
       "kind": "attribute",
-      "name": "nome",
+      "name": "name",
       "x": 190,
       "y": 110,
       "width": 140,
@@ -181,7 +181,7 @@
     },
     {
       "kind": "attribute",
-      "name": "codice",
+      "name": "code",
       "x": 640,
       "y": 80,
       "width": 140,
@@ -203,7 +203,7 @@
     },
     {
       "kind": "attribute",
-      "name": "titolo",
+      "name": "title",
       "x": 900,
       "y": 150,
       "width": 140,
@@ -225,7 +225,7 @@
     },
     {
       "kind": "attribute",
-      "name": "crediti",
+      "name": "credits",
       "x": 900,
       "y": 290,
       "width": 140,
@@ -269,7 +269,7 @@
     },
     {
       "kind": "attribute",
-      "name": "nome",
+      "name": "name",
       "x": 900,
       "y": 670,
       "width": 140,
@@ -291,7 +291,7 @@
     },
     {
       "kind": "attribute",
-      "name": "voto",
+      "name": "grade",
       "x": 400,
       "y": 80,
       "width": 140,
@@ -313,7 +313,7 @@
     },
     {
       "kind": "text",
-      "name": "Università\nStudente e Corso: N:M · Docente e Corso: 1:N\nLe cardinalità indicano la partecipazione di ogni entità.",
+      "name": "University\nStudent and Course: N:M · Teacher and Course: 1:N\nCardinalities describe the participation of each entity.",
       "x": 20,
       "y": 510,
       "width": 500,

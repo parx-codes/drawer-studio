@@ -30,21 +30,21 @@ def app():
 
 
 def diagram():
-    parent = Node(name="Studente", x=100, y=180)
-    key = Node(kind="attribute", name="matricola", parent_id=parent.id,
+    parent = Node(name="Student", x=100, y=180)
+    key = Node(kind="attribute", name="student_id", parent_id=parent.id,
                x=120, y=80, is_pk=True, nullable=False, data_type="INTEGER")
-    multi = Node(kind="multivalue", name="telefono", parent_id=parent.id,
+    multi = Node(kind="multivalue", name="phone", parent_id=parent.id,
                  x=340, y=100, width=150, height=60)
-    nested = Node(kind="attribute", name="prefisso", parent_id=multi.id,
+    nested = Node(kind="attribute", name="prefix", parent_id=multi.id,
                   x=400, y=20)
     isa = Node(kind="isa", name="ISA", parent_id=parent.id,
                x=140, y=340, width=70, height=48)
-    other = Node(name="Corso", x=620, y=180)
-    relation = Node(kind="relation", name="Iscrizione", x=380, y=260,
+    other = Node(name="Course", x=620, y=180)
+    relation = Node(kind="relation", name="Enrollment", x=380, y=260,
                     width=140, height=84)
-    link = Link(parent.id, relation.id, source_card="1,N", role="studente")
-    second = Link(other.id, relation.id, source_card="0,N", role="corso")
-    return Document("Test universitario", [parent, key, multi, nested, isa, other, relation], [link, second])
+    link = Link(parent.id, relation.id, source_card="1,N", role="student")
+    second = Link(other.id, relation.id, source_card="0,N", role="course")
+    return Document("University test", [parent, key, multi, nested, isa, other, relation], [link, second])
 
 
 @pytest.fixture
@@ -63,14 +63,14 @@ def test_mainwindow_starts_with_coherent_inspector_modes_and_palette(window, app
     window.show()
     app.processEvents()
     assert window.windowTitle() == 'DrawER Studio'
-    assert "Test universitario" in window.canvas_title.text()
-    assert "2 entità" in window.count_label.text()
+    assert "University test" in window.canvas_title.text()
+    assert "2 entities" in window.count_label.text()
     assert not window.dirty
     assert not window.actions["undo"].isEnabled()
     assert not window.actions["redo"].isEnabled()
     parent = window.document.nodes[0]
     window.scene.node_items[parent.id].setSelected(True)
-    assert window.inspector_name.text() == "Studente"
+    assert window.inspector_name.text() == "Student"
     assert window.add_attr_button.isEnabled()
     window.set_mode("connect")
     assert window.scene.mode == "connect"
@@ -211,7 +211,7 @@ def test_export_contains_diagram_and_preserves_selection(window, tmp_path, kind)
     parent = window.document.nodes[0]
     window.scene.node_items[parent.id].setSelected(True)
     selected = window.scene.selected_ids()
-    path = tmp_path / ("diagramma." + kind)
+    path = tmp_path / ("diagram." + kind)
     export_diagram(window.scene, path, kind)
     assert path.stat().st_size > 1000
     assert window.scene.selected_ids() == selected
@@ -224,7 +224,7 @@ def test_export_contains_diagram_and_preserves_selection(window, tmp_path, kind)
     elif kind == "svg":
         root = ElementTree.parse(path).getroot()
         assert root.tag.endswith("svg")
-        assert "Studente" in path.read_text(encoding="utf-8")
+        assert "Student" in path.read_text(encoding="utf-8")
         renderer = QSvgRenderer(str(path))
         assert renderer.isValid()
         image = QImage(renderer.defaultSize(), QImage.Format.Format_ARGB32)
@@ -244,14 +244,14 @@ def test_export_contains_diagram_and_preserves_selection(window, tmp_path, kind)
 def test_export_failure_restores_selection_and_normal_rendering(window, tmp_path):
     parent = window.document.nodes[0]
     window.scene.node_items[parent.id].setSelected(True)
-    with pytest.raises(ValueError, match="sconosciuto"):
+    with pytest.raises(ValueError, match="Unknown"):
         export_diagram(window.scene, tmp_path / "bad.xyz", "xyz")
     assert not window.scene.exporting
     assert window.scene.selected_ids() == [parent.id]
 
 
 def test_isa_label_is_inside_reported_graphics_bounds(app):
-    parent=Node(name='Persona',x=0,y=0)
+    parent=Node(name='Person',x=0,y=0)
     isa = Node(kind="isa", name="ISA", width=70, height=48,
                x=45,y=180,parent_id=parent.id,isa_total=True, isa_disjoint=False)
     scene = DiagramScene(Document(nodes=[parent,isa]))

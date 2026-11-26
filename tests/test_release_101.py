@@ -1,4 +1,4 @@
-"""La nuova area di lavoro dà priorità al progetto corrente."""
+"""The workspace prioritizes the current project."""
 import os
 
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
@@ -17,7 +17,7 @@ def test_example_is_only_in_help_submenu_and_new_project_stays_empty():
     try:
         menus={action.text():action.menu() for action in window.menuBar().actions()}
         assert window.actions['demo'] not in menus['File'].actions()
-        submenu=next(action.menu() for action in menus['Aiuto'].actions() if action.text()=='Esempi')
+        submenu=next(action.menu() for action in menus['Help'].actions() if action.text()=='Examples')
         assert window.actions['demo'] in submenu.actions()
         assert not [button for button in window.findChildren(QPushButton) if 'esempio' in button.text().casefold()]
         assert 'esempio' not in window.inspector_info.text().casefold()
